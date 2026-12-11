@@ -47,7 +47,7 @@
   --line: #d7cebb;
   --line-soft: #e4ddcd;
   --line-strong: #b9ae96;
-  --red: #d2472c;
+  --red: #c23e25;
   --red-deep: #a83420;
   --green: #2f6b4f;
   --ochre: #a97a20;
@@ -346,7 +346,7 @@ svg { display: block; }
   color: var(--muted);
 }
 .glyph-group-head .line { height: 1px; background: var(--line-soft); flex: 1; }
-.glyph-group-head .cnt { font-size: 9px; color: var(--muted-2); }
+.glyph-group-head .cnt { font-size: 9px; color: var(--muted); }
 
 .tiles {
   display: grid;
