@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Letterloom — draw your own font in the browser</title>
 <meta name="description" content="Letterloom is a free, open-source font workshop. Draw your letters by hand and export a real .otf or .ttf typeface. Everything runs in your browser — no account, no upload, no tracking.">
-<meta name="keywords" content="font maker, draw your own font, handwriting font, typeface generator, otf, ttf, font editor, browser font, open source">
+<meta name="keywords" content="font maker, draw your own font, handwriting font, font from image, image to font, typeface generator, otf, ttf, font editor, browser font, open source">
 <meta name="author" content="Letterloom contributors">
 <meta name="theme-color" content="#f1f5fb">
 <meta name="color-scheme" content="light">
@@ -35,7 +35,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=1.2.1">
+<link rel="stylesheet" href="css/style.css?v=1.3.0">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -49,15 +49,15 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
-  "featureList": "Draw glyphs, three alternates, five weights, live preview, OTF and TTF export, local autosave, phone as drawing tablet"
+  "featureList": "Draw glyphs, import letters from an image, three alternates, five weights, live preview, OTF and TTF export, local autosave, phone as drawing tablet"
 }
 </script>
-<script src="js/config.js?v=1.2.1"></script>
-<script src="js/i18n.js?v=1.2.1"></script>
-<script src="js/demo-glyphs.js?v=1.2.1"></script>
-<script src="js/fontbuild.js?v=1.2.1"></script>
-<script src="js/vendor/peerjs.min.js?v=1.2.1" defer></script>
-<script src="js/vendor/qrcode.js?v=1.2.1" defer></script>
+<script src="js/config.js?v=1.3.0"></script>
+<script src="js/i18n.js?v=1.3.0"></script>
+<script src="js/demo-glyphs.js?v=1.3.0"></script>
+<script src="js/fontbuild.js?v=1.3.0"></script>
+<script src="js/vendor/peerjs.min.js?v=1.3.0" defer></script>
+<script src="js/vendor/qrcode.js?v=1.3.0" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#stagePanel" data-i18n="skip">Skip to drawing</a>
@@ -121,7 +121,10 @@
         </div>
         <div class="glyph-list" id="glyphList" role="region" aria-label="Characters" tabindex="0"></div>
         <div class="col-foot">
-          <button class="btn small ghost" id="demoBtn" type="button" data-i18n="demo">Load demo alphabet</button>
+          <div class="foot-actions">
+            <button class="btn small ghost" id="demoBtn" type="button" data-i18n="demo">Load demo alphabet</button>
+            <button class="btn small" id="imageImportBtn" type="button" data-i18n="import_image">Import image</button>
+          </div>
         </div>
       </section>
 
@@ -381,9 +384,88 @@
   </div>
 </div>
 
+<!-- Image import --------------------------------------------------- -->
+<div class="overlay" id="dlgImage" hidden>
+  <div class="window image-window" role="dialog" aria-modal="true" aria-labelledby="imageTitle">
+    <div class="window-head">
+      <h2 id="imageTitle" data-i18n="image_title">Import letters from an image</h2>
+      <button class="close-btn" data-close data-i18n-aria="close" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="image-body">
+      <section id="imageStep1">
+        <p class="image-lede" data-i18n="image_lede">Upload a clear photo or scan containing letters. Letterloom will find each glyph, suggest a label, and trace it into editable strokes.</p>
+
+        <label class="image-drop" id="imageDrop">
+          <input type="file" id="imageFile" accept="image/*" hidden>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <strong data-i18n="image_drop">Drop an image here</strong>
+          <span data-i18n="image_drop_hint">or click to choose a PNG, JPG or WebP. A clean alphabet sheet works best.</span>
+        </label>
+
+        <div class="image-preview-panel" id="imagePreviewPanel" hidden>
+          <canvas id="imagePreview"></canvas>
+          <div class="image-preview-bar">
+            <span class="mono" id="imageInfo"></span>
+            <button class="btn small" id="imageChange" type="button" data-i18n="image_change">Change image</button>
+          </div>
+        </div>
+
+        <div class="image-options">
+          <label class="field">
+            <span class="field-label" data-i18n="image_mode">How should letters be assigned?</span>
+            <select class="text-input" id="imageMode">
+              <option value="auto" data-i18n="image_mode_auto">Recognise each letter automatically</option>
+              <option value="order" data-i18n="image_mode_order">Read them in order</option>
+            </select>
+          </label>
+          <label class="field" id="imageSeqWrap" hidden>
+            <span class="field-label" data-i18n="image_sequence">Sequence</span>
+            <input class="text-input mono" id="imageSeq" type="text" maxlength="160" value="ABCDEFGHIJKLMNOPQRSTUVWXYZ" spellcheck="false">
+          </label>
+          <label class="check-row"><span data-i18n="image_invert">Light letters on a dark background</span><input type="checkbox" id="imageInvert"></label>
+          <div class="image-two">
+            <label class="field">
+              <span class="field-label" data-i18n="image_variant">Fill variant</span>
+              <select class="text-input" id="imageVariant">
+                <option value="0">1</option>
+                <option value="1">2</option>
+                <option value="2">3</option>
+              </select>
+            </label>
+            <label class="check-row"><span data-i18n="image_overwrite">Overwrite existing letters</span><input type="checkbox" id="imageOverwrite"></label>
+          </div>
+          <p class="note" data-i18n="image_outline_note">Imported letters keep the outline from the image; the brush weight applies to letters you draw yourself.</p>
+        </div>
+
+        <div class="image-actions">
+          <span class="note" id="imageHint" data-i18n="image_hint">The clearer the letters, the better the trace. You can correct labels in the next step.</span>
+          <button class="btn primary" id="imageAnalyze" type="button" disabled data-i18n="image_analyse">Find letters</button>
+        </div>
+      </section>
+
+      <section id="imageStep2" hidden>
+        <div class="image-review-head">
+          <div><strong id="imageCount">0</strong> <span data-i18n="image_found">letters found</span></div>
+          <button class="btn small" id="imageBack" type="button" data-i18n="image_back">Back</button>
+        </div>
+        <p class="note" data-i18n="image_review_note">Automatic labels are a best guess. Check or edit each label before importing.</p>
+        <div class="image-grid" id="imageGrid"></div>
+        <div class="image-actions">
+          <span class="note" id="imageStatus" role="status"></span>
+          <button class="btn primary" id="imageDoImport" type="button" data-i18n="image_import">Import letters</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/pair.js?v=1.2.1"></script>
-<script src="js/app.js?v=1.2.1"></script>
+<script src="js/pair.js?v=1.3.0"></script>
+<script src="js/imageimport.js?v=1.3.0"></script>
+<script src="js/app.js?v=1.3.0"></script>
 </body>
 </html>

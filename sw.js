@@ -1,6 +1,6 @@
 /* Letterloom service worker — GPL-3.0-or-later
    Cache the app shell so the workshop keeps working offline. */
-const VERSION = "letterloom-v1.2.1";
+const VERSION = "letterloom-v1.3.0";
 const CORE = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const CORE = [
   "js/pair.js",
   "js/app.js",
   "js/pad.js",
+  "js/imageimport.js",
   "js/vendor/peerjs.min.js",
   "js/vendor/qrcode.js",
   "assets/favicon.svg",

@@ -938,11 +938,13 @@
 
   function cleanVariants(glyph) {
     const variants = glyph && Array.isArray(glyph.variants) ? glyph.variants : [];
+    const validPoints = (s) => s.filter((pt) => Array.isArray(pt) && isFinite(pt[0]) && isFinite(pt[1])).map((pt) => [+pt[0], +pt[1]]);
     return variants.map((v) => {
-      const strokes = v && Array.isArray(v.strokes) ? v.strokes : [];
-      return strokes.filter((s) => Array.isArray(s) && s.length).map((s) =>
-        s.filter((pt) => Array.isArray(pt) && isFinite(pt[0]) && isFinite(pt[1])).map((pt) => [+pt[0], +pt[1]])
-      ).filter((s) => s.length);
+      const strokes = (v && Array.isArray(v.strokes) ? v.strokes : [])
+        .filter((s) => Array.isArray(s) && s.length).map(validPoints).filter((s) => s.length);
+      const fills = (v && Array.isArray(v.fills) ? v.fills : [])
+        .filter((c) => Array.isArray(c) && c.length).map(validPoints).filter((c) => c.length >= 3);
+      return { strokes, fills };
     });
   }
 
@@ -986,13 +988,21 @@
       if (!variants.length) continue;
       const built = [];
       for (let vi = 0; vi < variants.length; vi++) {
-        const result = await rasterize(variants[vi], {
-          scale, baseline: canvas.baseline, brush, smooth,
-        });
-        if (result && result.contours && result.contours.length) {
-          const box = bboxOf(result.contours);
+        const variant = variants[vi];
+        const result = variant.strokes.length
+          ? await rasterize(variant.strokes, { scale, baseline: canvas.baseline, brush, smooth })
+          : { contours: [] };
+        const fillContours = [];
+        for (const c of variant.fills) {
+          const mapped = c.map((p) => [p[0] * scale, (canvas.baseline - p[1]) * scale]);
+          const simp = simplify(mapped, 1.0);
+          if (simp.length >= 3 && Math.abs(signedArea(simp)) > 8) fillContours.push(simp);
+        }
+        const all = (result && result.contours ? result.contours : []).concat(fillContours);
+        if (all.length) {
+          const box = bboxOf(all);
           const dx = bearing - box.xMin;
-          const contours = translateContours(result.contours, dx, 0);
+          const contours = translateContours(all, dx, 0);
           const b2 = bboxOf(contours);
           const adv = Math.max(40, Math.round(b2.xMax + bearing + tracking));
           built.push({ contours, adv });

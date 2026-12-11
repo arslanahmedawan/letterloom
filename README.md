@@ -12,6 +12,8 @@
 
 ![Letterloom’s three-column workshop: character set, drawing sheet and font settings](assets/screenshot.png)
 
+![Import letters from an image, review automatic labels, then trace them into outlines](assets/import-image.png)
+
 > **A font workshop, not a font generator.** You draw the letters. Letterloom handles the outlines, spacing, weights and OpenType packaging.
 
 ---
@@ -54,6 +56,7 @@ Everything is local. There is no sign-up, no cloud project and no tracking. You 
 
 - **157 characters** in the default set: uppercase, lowercase, accented letters, digits, punctuation and extras.
 - **Three variants per character** for alternate shapes, swashes or different speeds of the same hand.
+- **Import letters from an image** — upload a scan or photo, detect each glyph, review the suggested labels, and trace them into filled outlines automatically. Imported outlines keep their original thickness; the brush weight applies to letters you draw.
 - **Live brush** with round joins, adjustable smoothing and five alignment guides.
 - **Snap to guides**, ghost preview of the previous variant, undo, clear and keyboard shortcuts.
 - Works with **mouse, touch and stylus**; the phone can act as a **wireless drawing tablet**.
@@ -110,12 +113,13 @@ You can also double-click `index.html`, but the phone bridge and service worker 
 ## How to use it
 
 1. **Pick a character.** Start with `A`, or draw only the letters you need. A green pip under a tile means at least one variant exists.
-2. **Draw inside the frame.** The five guides are (top to bottom) accent, ascender, x-height, baseline and descender. Turn on **Snap to guides** to align the important points.
-3. **Try the pen.** Smoothing removes hand jitter; stroke weight changes the thickness of every glyph. The ghost shows the previous variant.
-4. **Add variants (optional).** Switch to `2` or `3` and draw an alternate shape. They become `ss01` / `ss02` in the exported font.
-5. **Preview.** Click **Preview**, type a phrase and compare weights and variants.
-6. **Set the typeface.** Choose a family name, letter spacing, word space and the weights to export.
-7. **Export.** Letterloom writes the OTF/TTF files, zips them and downloads them. Install the font by opening the file and choosing **Install** (macOS/Windows) or copying it to `~/.local/share/fonts` (Linux).
+2. **Or import an image.** Click **Import image** in the character panel, upload a photo or scan of your letters, review the detected labels, and import them as outlines. Automatic labels are a best guess and can be edited.
+3. **Draw inside the frame.** The five guides are (top to bottom) accent, ascender, x-height, baseline and descender. Turn on **Snap to guides** to align the important points.
+4. **Try the pen.** Smoothing removes hand jitter; stroke weight changes the thickness of every glyph. The ghost shows the previous variant.
+5. **Add variants (optional).** Switch to `2` or `3` and draw an alternate shape. They become `ss01` / `ss02` in the exported font.
+6. **Preview.** Click **Preview**, type a phrase and compare weights and variants.
+7. **Set the typeface.** Choose a family name, letter spacing, word space and the weights to export.
+8. **Export.** Letterloom writes the OTF/TTF files, zips them and downloads them. Install the font by opening the file and choosing **Install** (macOS/Windows) or copying it to `~/.local/share/fonts` (Linux).
 
 Tip: save the **project JSON** somewhere safe. Browser storage can be cleared. Your drawings never leave the device unless you export them yourself.
 
@@ -189,6 +193,7 @@ const { files, zip } = await FontForge.build(project, {
 │   ├── app.js              # state, canvas, UI, export flow
 │   ├── fontbuild.js        # OTF/TTF engine (CFF + TrueType + ZIP)
 │   ├── i18n.js             # English strings and the in-app guide
+│   ├── imageimport.js      # image import: segmentation, labelling, outline tracing
 │   ├── pair.js             # PeerJS phone bridge
 │   ├── pad.js              # phone drawing logic
 │   ├── config.js           # local configuration

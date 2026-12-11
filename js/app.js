@@ -210,7 +210,7 @@
    * ------------------------------------------------------------------ */
 
   function emptyVariants() {
-    return [{ strokes: [] }, { strokes: [] }, { strokes: [] }];
+    return [{ strokes: [], fills: [] }, { strokes: [], fills: [] }, { strokes: [], fills: [] }];
   }
 
   function getGlyph(ch, create) {
@@ -221,8 +221,11 @@
     }
     if (g) {
       if (!Array.isArray(g.variants)) g.variants = [];
-      while (g.variants.length < 3) g.variants.push({ strokes: [] });
-      for (const v of g.variants) if (!Array.isArray(v.strokes)) v.strokes = [];
+      while (g.variants.length < 3) g.variants.push({ strokes: [], fills: [] });
+      for (const v of g.variants) {
+        if (!Array.isArray(v.strokes)) v.strokes = [];
+        if (!Array.isArray(v.fills)) v.fills = [];
+      }
     }
     return g;
   }
@@ -233,11 +236,17 @@
     return v && Array.isArray(v.strokes) ? v.strokes : [];
   }
 
+  function variantFills(ch, vi) {
+    const g = getGlyph(ch);
+    const v = g && g.variants[vi];
+    return v && Array.isArray(v.fills) ? v.fills : [];
+  }
+
   function filledVariants(ch) {
     const g = getGlyph(ch);
     if (!g) return 0;
     let n = 0;
-    for (const v of g.variants) if (v.strokes && v.strokes.length) n++;
+    for (const v of g.variants) if ((v.strokes && v.strokes.length) || (v.fills && v.fills.length)) n++;
     return n;
   }
 
@@ -255,6 +264,9 @@
   }
   function currentStrokes() {
     return variantStrokes(currentChar(), currentVariant());
+  }
+  function currentFills() {
+    return variantFills(currentChar(), currentVariant());
   }
 
   /* ------------------------------------------------------------------ *
@@ -313,8 +325,20 @@
           }
           if (pts.length) built[vi].strokes.push(pts);
         }
+        const fills = src && Array.isArray(src.fills) ? src.fills : [];
+        for (const c of fills.slice(0, 80)) {
+          if (!Array.isArray(c) || c.length < 3) continue;
+          const pts = [];
+          for (const p of c.slice(0, 20000)) {
+            if (!Array.isArray(p) || p.length < 2) continue;
+            const x = num(p[0], NaN), y = num(p[1], NaN);
+            if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 5000 || Math.abs(y) > 5000) continue;
+            pts.push([round1(x), round1(y)]);
+          }
+          if (pts.length >= 3) built[vi].fills.push(pts);
+        }
       }
-      if (built.some((v) => v.strokes.length)) out.glyphs[ch] = { variants: built };
+      if (built.some((v) => v.strokes.length || v.fills.length)) out.glyphs[ch] = { variants: built };
     }
 
     if (!Object.keys(out.glyphs).length) return null;
@@ -348,16 +372,18 @@
       if (!g) continue;
       const variants = g.variants.slice(0, 3).map((v) => ({
         strokes: (v.strokes || []).map((s) => s.map((p) => [round1(p[0]), round1(p[1])])),
+        fills: (v.fills || []).map((c) => c.map((p) => [round1(p[0]), round1(p[1])])),
       }));
-      if (variants.some((v) => v.strokes.length)) proj.glyphs[ch] = { variants };
+      if (variants.some((v) => v.strokes.length || v.fills.length)) proj.glyphs[ch] = { variants };
     }
     for (const ch of Object.keys(state.glyphs)) {
       if (CHAR_SET.has(ch) || !state.glyphs[ch]) continue;
       const g = state.glyphs[ch];
       const variants = (g.variants || []).slice(0, 3).map((v) => ({
         strokes: (v.strokes || []).map((s) => s.map((p) => [round1(p[0]), round1(p[1])])),
+        fills: (v.fills || []).map((c) => c.map((p) => [round1(p[0]), round1(p[1])])),
       }));
-      if (variants.some((v) => v.strokes.length)) proj.glyphs[ch] = { variants };
+      if (variants.some((v) => v.strokes.length || v.fills.length)) proj.glyphs[ch] = { variants };
     }
     return proj;
   }
@@ -506,7 +532,7 @@
         const g = getGlyph(ch);
         for (let i = 0; i < 3; i++) {
           const pip = document.createElement("i");
-          pip.className = "pip" + (g && g.variants[i] && g.variants[i].strokes.length ? " f" : "");
+          pip.className = "pip" + (g && g.variants[i] && ((g.variants[i].strokes && g.variants[i].strokes.length) || (g.variants[i].fills && g.variants[i].fills.length)) ? " f" : "");
           pips.appendChild(pip);
         }
         btn.appendChild(pips);
@@ -551,7 +577,7 @@
     host.textContent = "";
     const g = getGlyph(currentChar());
     for (let i = 0; i < 3; i++) {
-      const filled = g && g.variants[i] && g.variants[i].strokes.length > 0;
+      const filled = g && g.variants[i] && ((g.variants[i].strokes && g.variants[i].strokes.length) || (g.variants[i].fills && g.variants[i].fills.length));
       const b = document.createElement("button");
       b.type = "button";
       b.className = "variant-tab" + (i === currentVariant() ? "" : " empty");
@@ -648,6 +674,15 @@
     return d;
   }
 
+  function fillPath(points, dx, dy) {
+    if (!points || points.length < 3) return "";
+    let d = "M" + round1(points[0][0] + (dx || 0)) + " " + round1(points[0][1] + (dy || 0));
+    for (let i = 1; i < points.length; i++) {
+      d += "L" + round1(points[i][0] + (dx || 0)) + " " + round1(points[i][1] + (dy || 0));
+    }
+    return d + "Z";
+  }
+
   function paintStrokes(pointsList, brush, color, alpha) {
     if (!ctx) return;
     ctx.save();
@@ -677,6 +712,22 @@
       ctx.lineTo(last[0], last[1]);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  function paintFills(contours, color, alpha) {
+    if (!ctx || !contours || !contours.length) return;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.beginPath();
+    for (const c of contours) {
+      if (!c || c.length < 3) continue;
+      ctx.moveTo(c[0][0], c[0][1]);
+      for (let i = 1; i < c.length; i++) ctx.lineTo(c[i][0], c[i][1]);
+      ctx.closePath();
+    }
+    ctx.fill("evenodd");
     ctx.restore();
   }
 
@@ -777,11 +828,15 @@
     const vi = currentVariant();
     const ghostIndex = vi > 0 ? vi - 1 : 1;
     const ghost = variantStrokes(currentChar(), ghostIndex);
-    if (state.settings.ghost && ghost.length) {
-      paintStrokes(ghost, Math.max(2, brush * 0.6), muted, 0.22);
+    const ghostFills = variantFills(currentChar(), ghostIndex);
+    if (state.settings.ghost && (ghost.length || ghostFills.length)) {
+      if (ghostFills.length) paintFills(ghostFills, muted, 0.18);
+      if (ghost.length) paintStrokes(ghost, Math.max(2, brush * 0.6), muted, 0.22);
     }
 
-    // committed strokes
+    // committed shapes
+    const fills = currentFills();
+    if (fills.length) paintFills(fills, ink, 1);
     paintStrokes(currentStrokes(), brush, ink, 1);
 
     // live local or remote stroke
@@ -911,7 +966,15 @@
     } else if (action.type === "clear") {
       const g = getGlyph(action.char, true);
       g.variants[action.vi].strokes = action.strokes;
+      g.variants[action.vi].fills = action.fills || [];
       selectChar(action.char, action.vi, true);
+    } else if (action.type === "replace") {
+      for (const item of action.items) {
+        const g = getGlyph(item.char, true);
+        g.variants[item.vi].strokes = item.before.strokes || [];
+        g.variants[item.vi].fills = item.before.fills || [];
+      }
+      if (action.items.length) selectChar(action.items[0].char, action.items[0].vi, true);
     }
     Sound.undo();
     afterUndo();
@@ -928,13 +991,21 @@
 
   function clearGlyph(ask) {
     const strokes = currentStrokes();
-    if (!strokes.length) return;
+    const fills = currentFills();
+    if (!strokes.length && !fills.length) return;
     if (ask && !window.confirm(t("confirm_clear"))) return;
     const ch = currentChar();
     const vi = currentVariant();
     const g = getGlyph(ch, true);
-    history.push({ type: "clear", char: ch, vi, strokes: strokes.map((s) => s.map((p) => [p[0], p[1]])) });
+    history.push({
+      type: "clear",
+      char: ch,
+      vi,
+      strokes: strokes.map((s) => s.map((p) => [p[0], p[1]])),
+      fills: fills.map((c) => c.map((p) => [p[0], p[1]])),
+    });
     g.variants[vi].strokes = [];
+    g.variants[vi].fills = [];
     Sound.undo();
     afterUndo();
     toast(t("clear_done"));
@@ -1088,13 +1159,31 @@
    * Live preview
    * ------------------------------------------------------------------ */
 
+  function hasVariantContent(v) {
+    return !!v && ((v.strokes && v.strokes.length) || (v.fills && v.fills.length));
+  }
+
+  function contentBounds(strokes, fills) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const add = (p) => {
+      if (p[0] < minX) minX = p[0];
+      if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1];
+      if (p[1] > maxY) maxY = p[1];
+    };
+    for (const s of strokes || []) for (const p of s) add(p);
+    for (const c of fills || []) for (const p of c) add(p);
+    if (!isFinite(minX)) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+    return { minX, minY, maxX, maxY };
+  }
+
   function resolvePreviewGlyph(ch, vi) {
     const own = getGlyph(ch);
-    if (own && own.variants[vi] && own.variants[vi].strokes.length) {
-      return { strokes: own.variants[vi].strokes };
+    if (own && hasVariantContent(own.variants[vi])) {
+      return { strokes: own.variants[vi].strokes || [], fills: own.variants[vi].fills || [] };
     }
-    if (own && own.variants[0] && own.variants[0].strokes.length) {
-      return { strokes: own.variants[0].strokes };
+    if (own && hasVariantContent(own.variants[0])) {
+      return { strokes: own.variants[0].strokes || [], fills: own.variants[0].fills || [] };
     }
     if (ch === " ") return { space: true };
 
@@ -1103,27 +1192,29 @@
     if (map) {
       const baseG = getGlyph(map[0]);
       const markG = getGlyph(map[1]);
-      const base = baseG && (baseG.variants[vi].strokes.length ? baseG.variants[vi] : baseG.variants[0]);
-      const mark = markG && (markG.variants[vi].strokes.length ? markG.variants[vi] : markG.variants[0]);
-      if (base && base.strokes.length) {
-        let baseStrokes = base.strokes;
+      const base = baseG && (hasVariantContent(baseG.variants[vi]) ? baseG.variants[vi] : baseG.variants[0]);
+      const mark = markG && (hasVariantContent(markG.variants[vi]) ? markG.variants[vi] : markG.variants[0]);
+      if (base && hasVariantContent(base)) {
+        let baseStrokes = base.strokes || [];
+        const baseFills = base.fills || [];
         if (map[0] === "i" || map[0] === "j") {
           const stripped = baseStrokes.filter((s) => {
-            const sb = strokesBounds([s]);
+            const sb = contentBounds([s], []);
             return !(sb.minY < CANVAS.xHeight && sb.maxX - sb.minX < 60 && sb.maxY - sb.minY < 60);
           });
           if (stripped.length) baseStrokes = stripped;
         }
-        if (mark && mark.strokes.length) {
-          const bb = strokesBounds(baseStrokes);
-          const mb = strokesBounds(mark.strokes);
+        if (mark && hasVariantContent(mark)) {
+          const bb = contentBounds(baseStrokes, baseFills);
+          const mb = contentBounds(mark.strokes || [], mark.fills || []);
           const dx = (bb.minX + bb.maxX) / 2 - (mb.minX + mb.maxX) / 2;
           const dy = bb.minY - 26 - mb.maxY;
           return {
-            strokes: baseStrokes.concat(mark.strokes.map((s) => s.map((p) => [p[0] + dx, p[1] + dy]))),
+            strokes: baseStrokes.concat((mark.strokes || []).map((s) => s.map((p) => [p[0] + dx, p[1] + dy]))),
+            fills: baseFills.concat((mark.fills || []).map((c) => c.map((p) => [p[0] + dx, p[1] + dy]))),
           };
         }
-        return { strokes: baseStrokes };
+        return { strokes: baseStrokes, fills: baseFills };
       }
     }
     return null;
@@ -1179,14 +1270,23 @@
       if (ch === "\u00A0") { cursor += spaceAdvance; continue; }
       if (ch === " ") { cursor += spaceAdvance; continue; }
       const g = resolvePreviewGlyph(ch, variant);
-      if (!g || !g.strokes || !g.strokes.length) { missing++; cursor += spaceAdvance; continue; }
-      const b = strokesBounds(g.strokes);
-      const inkMin = b.minX - brush / 2;
-      const inkMax = b.maxX + brush / 2;
+      const gs = (g && g.strokes) || [];
+      const gf = (g && g.fills) || [];
+      if (!gs.length && !gf.length) { missing++; cursor += spaceAdvance; continue; }
+      const b = contentBounds(gs, gf);
+      const pad = gs.length ? brush / 2 : 0;
+      const inkMin = b.minX - pad;
+      const inkMax = b.maxX + pad;
       const width = inkMax - inkMin;
       const shift = cursor + bearing - inkMin;
-      const d = g.strokes.map((s) => strokePath(s, shift, 0)).join("");
-      paths.push('<path d="' + d + '"/>');
+      if (gf.length) {
+        const fd = gf.map((c) => fillPath(c, shift, 0)).join("");
+        paths.push('<path d="' + fd + '" fill="currentColor" fill-rule="evenodd" stroke="none"/>');
+      }
+      if (gs.length) {
+        const d = gs.map((s) => strokePath(s, shift, 0)).join("");
+        paths.push('<path d="' + d + '" fill="none"/>');
+      }
       cursor = cursor + bearing + width + bearing + tracking;
       count++;
     }
@@ -1235,7 +1335,10 @@
       '<div class="specimen"><div class="cap"><span>NOPQRSTUVWXYZ</span><span class="mono">caps</span></div>' +
       buildSpecimenLine("NOPQRSTUVWXYZ", { weight: weight.key, variant, size: size * 0.72, track }).svg + "</div>"
     );
-    const hasLower = Array.from("abcdefghijklm").some((ch) => variantStrokes(ch, variant).length || variantStrokes(ch, 0).length);
+    const hasLower = Array.from("abcdefghijklm").some((ch) =>
+      variantStrokes(ch, variant).length || variantStrokes(ch, 0).length ||
+      variantFills(ch, variant).length || variantFills(ch, 0).length
+    );
     if (hasLower) {
       sections.push(
         '<div class="specimen"><div class="cap"><span>abcdefghijklm</span><span class="mono">lower</span></div>' +
@@ -1426,6 +1529,43 @@
     if (msg) {
       $("exportStep").textContent = pct + " % — " + msg;
     }
+  }
+
+  function applyImageGlyphs(glyphMap, variant, overwrite) {
+    const vi = clamp(parseInt(variant, 10) || 0, 0, 2);
+    const items = [];
+    const seen = new Set();
+    let skipped = 0;
+    let dupes = 0;
+    for (const ch of Object.keys(glyphMap || {})) {
+      if (!CHAR_SET.has(ch)) continue;
+      if (seen.has(ch)) { dupes++; continue; }
+      seen.add(ch);
+      const shape = glyphMap[ch];
+      const strokes = shape && Array.isArray(shape.strokes) ? shape.strokes : [];
+      const fills = shape && Array.isArray(shape.fills) ? shape.fills : [];
+      if (!strokes.length && !fills.length) continue;
+      const g = getGlyph(ch, true);
+      const v = g.variants[vi];
+      if (!overwrite && (v.strokes.length || v.fills.length)) { skipped++; continue; }
+      items.push({
+        char: ch,
+        vi,
+        before: {
+          strokes: v.strokes.map((s) => s.map((p) => [p[0], p[1]])),
+          fills: v.fills.map((c) => c.map((p) => [p[0], p[1]])),
+        },
+      });
+      v.strokes = strokes.map((s) => s.map((p) => [round1(p[0]), round1(p[1])]));
+      v.fills = fills.map((c) => c.map((p) => [round1(p[0]), round1(p[1])]));
+    }
+    if (items.length) {
+      history.push({ type: "replace", items });
+      if (history.length > 120) history.shift();
+      selectChar(items[0].char, vi, true);
+      queueSave();
+    }
+    return { imported: items.length, skipped, dupes };
   }
 
   function downloadProject() {
@@ -2008,6 +2148,12 @@
       step: stepChar,
       broadcast: broadcastState,
       serialize,
+      applyImageGlyphs,
+      openDialog,
+      closeDialog,
+      toast,
+      hasChar: (ch) => CHAR_SET.has(ch),
+      get settings() { return state.settings; },
     };
   }
 

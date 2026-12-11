@@ -140,6 +140,37 @@ test("accent composition and cmap coverage", async () => {
   assert.ok(res.report.length === 0);
 });
 
+test("builds glyphs made only from filled contours", async () => {
+  const p = project({
+    glyphs: {
+      A: {
+        variants: [{
+          strokes: [],
+          fills: [
+            [[100, 100], [400, 100], [400, 450], [100, 450]],
+            [[180, 180], [180, 380], [320, 380], [320, 180]],
+          ],
+        }],
+      },
+    },
+  });
+  const res = await FF.build(p, { rasterize: makeRasterizer() });
+  const otf = res.files.find((f) => f.name.endsWith(".otf"));
+  const ttf = res.files.find((f) => f.name.endsWith(".ttf"));
+  assert.ok(otf && ttf);
+  assert.equal(checksum(otf.data), 0xB1B0AFBA);
+  assert.equal(checksum(ttf.data), 0xB1B0AFBA);
+
+  const prep = await FF._internal.prepareGlyphs(
+    FF._internal.normalizeProject(p),
+    { style: "Regular", pct: 15 },
+    { rasterize: makeRasterizer(), yieldEvery: false }
+  );
+  const a = prep.records.find((r) => r.name === "A");
+  assert.ok(a);
+  assert.equal(a.contours.length, 2, "outer contour and counter are kept");
+});
+
 test("empty projects are rejected", async () => {
   await assert.rejects(
     () => FF.build(project({ glyphs: {} }), { rasterize: makeRasterizer() }),

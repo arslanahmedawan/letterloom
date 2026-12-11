@@ -4,6 +4,17 @@ All notable changes to Letterloom are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-11
+
+### Added
+
+- **Import letters from an image.** Upload a photo or scan, automatically segment each glyph, get suggested labels, review them, and trace the letters into editable strokes.
+- Two assignment modes: automatic letter recognition, or reading the detected glyphs in a custom sequence (for alphabet sheets).
+- Recognition uses a built-in template classifier across several type families; the labels can be corrected before importing.
+- Auto-tracing converts each glyph into a filled vector outline, so imported letters keep the exact shape and thickness of the image. They remain undoable and can be exported like drawn letters.
+- Import into any of the three variants, optionally overwriting existing letters. The import is undoable.
+- Light-on-dark background support.
+
 ## [1.2.1] — 2026-12-11
 
 ### Fixed
@@ -73,3 +84,4 @@ All notable changes to Letterloom are documented here. The format follows [Keep 
 - No kerning table; spacing is controlled per glyph plus global tracking.
 - Alternate variants require the `ss01`/`ss02` OpenType features in the consuming app.
 - The rasterise → trace pipeline favours robustness over minimum file size.
+- Image import is a best-effort recogniser: labels may need correction, and imported outlines keep the image’s thickness rather than following the brush-weight slider.
