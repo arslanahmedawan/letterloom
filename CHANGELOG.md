@@ -4,6 +4,19 @@ All notable changes to Letterloom are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-11
+
+### Changed
+
+- The desktop drawing sheet is now much larger: previous/next navigation moved below the sheet, so it can use the full centre column (up to 480 × 548 px on large screens instead of 340 × 390 px).
+- Asset URLs are versioned (`?v=1.2.0`) so a phone that has visited before cannot keep running an old cached pad script.
+- The phone bridge now uses public STUN and TURN relays (configurable in `js/config.js`) to connect across more restrictive networks.
+
+### Fixed
+
+- Phone-pairing event handlers are now tied to a connection generation, so a closing stale connection can no longer trigger a reconnect loop or a false “connection was lost” state.
+- The previous/next buttons are now part of the drawing toolbar, which keeps them accessible without shrinking the canvas.
+
 ## [1.1.1] — 2026-12-11
 
 ### Fixed

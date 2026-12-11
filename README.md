@@ -134,7 +134,7 @@ Tip: save the **project JSON** somewhere safe. Browser storage can be cleared. Y
 2. Scan the QR code with your phone, or copy the link.
 3. Draw on the phone. Strokes appear on the desktop instantly.
 
-Pairing uses a peer-to-peer WebRTC connection through the public [PeerJS](https://peerjs.com/) broker. The drawing data travels directly between the two devices. Temporary drops reconnect automatically, and both screens show the live connection state. If your network blocks WebRTC, the rest of Letterloom still works offline.
+Pairing uses a peer-to-peer WebRTC connection through the public [PeerJS](https://peerjs.com/) broker, with public STUN/TURN relays when a direct route is unavailable. The drawing data is encrypted in transit and travels between the two devices; temporary drops reconnect automatically and both screens show the live connection state. If your network blocks WebRTC, the rest of Letterloom still works offline.
 
 ## How it works
 
@@ -212,6 +212,9 @@ window.LETTERLOOM_PAIR_SERVER = "";
 
 // Absolute URL for pad.html when the app is opened from file://
 window.LETTERLOOM_PAD_BASE = "";
+
+// Optional: replace the default public STUN/TURN servers with your own
+window.LETTERLOOM_ICE_SERVERS = [ /* { urls, username, credential } */ ];
 
 // Footer repository link
 window.LETTERLOOM_REPO_URL = "https://github.com/arslanahmedawan/letterloom";

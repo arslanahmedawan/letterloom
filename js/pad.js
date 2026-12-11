@@ -28,6 +28,7 @@
   let pad = null;
   let connected = false;
   let padId = "";
+  let connectionSeq = 0;
   let reconnectAttempts = 0;
   let connectTimer = null;
   let reconnectTimer = null;
@@ -304,6 +305,8 @@
       return;
     }
     padId = id;
+    connectionSeq++;
+    const seq = connectionSeq;
     clearTimeout(connectTimer);
     if (pad) {
       try { pad.stop(); } catch (e) { /* ignore */ }
@@ -318,6 +321,7 @@
     try {
       pad = window.LetterloomPair.connectPad(id, {
         onOpen() {
+          if (seq !== connectionSeq) return;
           clearTimeout(connectTimer);
           reconnectAttempts = 0;
           lastMessage = Date.now();
@@ -327,11 +331,13 @@
           setTimeout(() => { if (!state.strokes.length) stageHint.classList.remove("hide"); }, 30);
         },
         onData(data) {
+          if (seq !== connectionSeq) return;
           lastMessage = Date.now();
           if (!connected) setConnected(true);
           if (data && data.t === "state") applyState(data);
         },
         onClose() {
+          if (seq !== connectionSeq) return;
           if (connected) {
             connected = false;
             stopHeartbeat();
@@ -339,7 +345,7 @@
           }
         },
         onError(err) {
-          if (connected) return;
+          if (seq !== connectionSeq || connected) return;
           const type = err && err.type;
           if (type === "peer-unavailable") {
             failPermanently("The desktop tab could not be found. Check the code, or generate a new one.");
@@ -349,11 +355,12 @@
         },
       });
     } catch (e) {
-      scheduleReconnect();
+      if (seq === connectionSeq) scheduleReconnect();
     }
 
     clearTimeout(connectTimer);
     connectTimer = setTimeout(() => {
+      if (seq !== connectionSeq) return;
       if (!connected) {
         if (pad) { try { pad.stop(); } catch (e) { /* ignore */ } pad = null; }
         scheduleReconnect();

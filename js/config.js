@@ -15,6 +15,27 @@
   // Example: "https://yourname.github.io/letterloom"
   window.LETTERLOOM_PAD_BASE = window.LETTERLOOM_PAD_BASE || "";
 
+  // STUN/TURN servers used by the phone bridge. Replace these with your own
+  // TURN service if you want a private, guaranteed relay on restrictive networks.
+  window.LETTERLOOM_ICE_SERVERS = window.LETTERLOOM_ICE_SERVERS || [
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+    {
+      urls: "turn:openrelay.metered.ca:80",
+      username: "openrelayproject",
+      credential: "openrelayproject",
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443",
+      username: "openrelayproject",
+      credential: "openrelayproject",
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443?transport=tcp",
+      username: "openrelayproject",
+      credential: "openrelayproject",
+    },
+  ];
+
   // Repository link shown in the footer. Change it to your fork or deployment.
   window.LETTERLOOM_REPO_URL = window.LETTERLOOM_REPO_URL || "https://github.com/arslanahmedawan/letterloom";
 })();

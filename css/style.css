@@ -374,21 +374,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 }
 .nav-btn {
   flex: none;
-  width: 34px; height: 58px;
+  width: 34px; height: 34px;
   border: 1px solid var(--line);
   background: var(--surface);
   display: grid;
   place-items: center;
   color: var(--muted);
-  border-radius: 10px;
+  border-radius: 9px;
   transition: border-color .12s, color .12s, background .12s;
 }
 .nav-btn:hover { border-color: var(--accent); color: var(--accent); background: #fbfdff; }
 
 .stage-wrap {
-  flex: 0 1 340px;
+  flex: 1 1 auto;
   width: 100%;
-  max-width: 340px;
+  max-width: 480px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -415,9 +415,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .stage {
   position: relative;
   width: 100%;
-  max-width: 340px;
+  max-width: 480px;
   aspect-ratio: 560 / 640;
-  max-height: 390px;
+  max-height: 548px;
   background: #fff;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
@@ -901,6 +901,7 @@ select.text-input { appearance: none; background-image: linear-gradient(45deg, t
   .app { padding: 12px; }
   .brand-sub { display: none; }
   .progress-strip { grid-template-columns: minmax(180px, auto) minmax(0, 1fr) auto; }
+  .kbd-hint { display: none; }
 }
 
 @media (max-width: 980px) {
@@ -914,7 +915,7 @@ select.text-input { appearance: none; background-image: linear-gradient(45deg, t
   .cols[data-step="2"] .draw-col,
   .cols[data-step="3"] .font-col { display: flex; min-height: calc(100dvh - 196px); }
   .stage-row { padding: 0 12px 12px; min-height: 0; }
-  .stage { max-height: 390px; }
+  .stage { max-height: none; }
   .settings-scroll { overflow: visible; }
   .footbar { padding: 4px 4px 68px; }
   .steps {
@@ -959,9 +960,9 @@ select.text-input { appearance: none; background-image: linear-gradient(45deg, t
   .glyph-list { padding: 0 12px 10px; }
   .tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .stage-row { gap: 6px; padding: 0 8px 10px; }
-  .nav-btn { width: 30px; height: 52px; }
+  .nav-btn { width: 32px; height: 34px; }
   .stage-wrap { max-width: 100%; }
-  .stage { max-width: 340px; }
+  .stage { max-width: 100%; }
   .draw-tools { padding: 8px 12px 70px; flex-wrap: wrap; }
   .kbd-hint { display: none; }
   .footbar { display: none; }

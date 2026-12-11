@@ -25,6 +25,9 @@
         opts.secure = u.protocol === "https:";
       } catch (e) { /* fall back to the public broker */ }
     }
+    if (Array.isArray(window.LETTERLOOM_ICE_SERVERS) && window.LETTERLOOM_ICE_SERVERS.length) {
+      opts.config = { iceServers: window.LETTERLOOM_ICE_SERVERS };
+    }
     return opts;
   }
 
@@ -59,19 +62,20 @@
       }
       conn = incoming;
       incoming.on("open", () => {
-        if (opts.onOpen) opts.onOpen();
+        if (!destroyed && opts.onOpen) opts.onOpen();
       });
       incoming.on("data", (data) => {
-        if (opts.onData) opts.onData(data);
+        if (!destroyed && opts.onData) opts.onData(data);
       });
       incoming.on("close", () => {
+        if (destroyed) return;
         if (conn === incoming) {
           conn = null;
           if (opts.onClose) opts.onClose();
         }
       });
       incoming.on("error", (err) => {
-        if (opts.onError) opts.onError(err);
+        if (!destroyed && opts.onError) opts.onError(err);
       });
     });
 
@@ -129,10 +133,10 @@
         fail(e);
         return;
       }
-      conn.on("open", () => { if (opts.onOpen) opts.onOpen(); });
-      conn.on("data", (data) => { if (opts.onData) opts.onData(data); });
-      conn.on("close", () => { if (opts.onClose) opts.onClose(); });
-      conn.on("error", (err) => { if (opts.onError) opts.onError(err); });
+      conn.on("open", () => { if (!destroyed && opts.onOpen) opts.onOpen(); });
+      conn.on("data", (data) => { if (!destroyed && opts.onData) opts.onData(data); });
+      conn.on("close", () => { if (!destroyed && opts.onClose) opts.onClose(); });
+      conn.on("error", (err) => { if (!destroyed && opts.onError) opts.onError(err); });
     };
 
     peer.on("open", () => {

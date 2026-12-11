@@ -1,6 +1,6 @@
 {
   "name": "letterloom",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "A free, open-source browser workshop for drawing your own font and exporting real OTF/TTF files.",
   "keywords": [

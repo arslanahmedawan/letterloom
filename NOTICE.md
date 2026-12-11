@@ -34,6 +34,13 @@ The data was extracted from the `hersheytext` package:
 - License: MIT — see `js/vendor/qrcode-generator.LICENSE.txt`
 - Project: <https://github.com/kazuhikoarase/qrcode-generator>
 
+### Public WebRTC relays
+
+The optional phone bridge uses the public PeerJS broker and public STUN/TURN relays (Open Relay Project) when a direct peer-to-peer route is unavailable. These are external services, not bundled assets; their availability is outside Letterloom’s control and can be replaced in `js/config.js`.
+
+- <https://peerjs.com/>
+- <https://www.metered.ca/tools/openrelay/>
+
 ## Inspiration
 
 Letterloom is an independent implementation inspired by **FondFont** by **Studio Routine** (Margaux Minodier):

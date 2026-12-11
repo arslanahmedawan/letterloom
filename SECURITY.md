@@ -37,6 +37,6 @@ Out of scope:
 
 ## Privacy notes
 
-Letterloom has no server component, no analytics and no accounts. Drawings, settings and projects are stored in the browser’s local storage and exported locally. The optional phone bridge opens a WebRTC data connection through the configured PeerJS broker; stroke data is sent directly between the paired devices and is not stored by Letterloom.
+Letterloom has no server component, no analytics and no accounts. Drawings, settings and projects are stored in the browser’s local storage and exported locally. The optional phone bridge opens a WebRTC data connection through the configured PeerJS broker; stroke data travels directly between the paired devices (or through an encrypted TURN relay when a direct route is unavailable) and is not stored by Letterloom.
 
 Clearing site data removes the local project. Users who want a permanent copy should use **Save project** and keep the JSON file.
