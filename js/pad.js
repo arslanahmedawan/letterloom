@@ -7,7 +7,7 @@
 
   const CANVAS = {
     width: 560, height: 640, baseline: 470, capTop: 140,
-    xHeight: 300, descender: 560, left: 60, right: 500, top: 50, bottom: 590,
+    xHeight: 300, descender: 560, left: 30, right: 530, top: 28, bottom: 600,
   };
   const CAP_PX = CANVAS.baseline - CANVAS.capTop;
   const GUIDES = [
@@ -27,6 +27,12 @@
 
   let pad = null;
   let connected = false;
+  let padId = "";
+  let reconnectAttempts = 0;
+  let connectTimer = null;
+  let reconnectTimer = null;
+  let heartbeat = null;
+  let lastMessage = 0;
   let state = { label: "A", vi: 0, strokes: [], ghost: [], brush: 50, ghostOn: true };
   let live = null;
   let pendingStrokes = [];
@@ -231,7 +237,64 @@
     paint();
   }
 
-  function connect() {
+  function setConnected(on) {
+    connected = !!on;
+    if (on) {
+      setStatus("Connected", "on");
+      hideReconnect();
+      document.getElementById("reload").hidden = true;
+    }
+  }
+
+  function startHeartbeat() {
+    stopHeartbeat();
+    lastMessage = Date.now();
+    heartbeat = setInterval(() => {
+      if (!pad || !pad.isOpen()) {
+        connected = false;
+        stopHeartbeat();
+        scheduleReconnect();
+        return;
+      }
+      try { pad.send({ t: "ping" }); } catch (e) { /* ignore */ }
+      if (Date.now() - lastMessage > 11000) {
+        connected = false;
+        stopHeartbeat();
+        try { pad.stop(); } catch (e) { /* ignore */ }
+        scheduleReconnect();
+      }
+    }, 2500);
+  }
+
+  function stopHeartbeat() {
+    if (heartbeat) { clearInterval(heartbeat); heartbeat = null; }
+  }
+
+  function failPermanently(message) {
+    stopHeartbeat();
+    if (pad) { try { pad.stop(); } catch (e) { /* ignore */ } pad = null; }
+    connected = false;
+    setStatus("Disconnected", "err");
+    showReconnect(message);
+    document.getElementById("reload").hidden = false;
+  }
+
+  function scheduleReconnect() {
+    if (reconnectTimer || !padId) return;
+    reconnectAttempts++;
+    if (reconnectAttempts > 6) {
+      failPermanently("The desktop tab could not be reached. Open the pairing panel again, then rescan the code.");
+      return;
+    }
+    setStatus("Reconnecting…", null);
+    const delay = Math.min(6000, 900 * reconnectAttempts);
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      connect(true);
+    }, delay);
+  }
+
+  function connect(isRetry) {
     const raw = location.hash.replace(/^#/, "") || location.search.replace(/^\?/, "");
     const params = new URLSearchParams(raw);
     const id = params.get("p");
@@ -240,57 +303,81 @@
       showReconnect("This page needs the pairing link from the Letterloom desktop tab.");
       return;
     }
-    setStatus("Connecting…", null);
+    padId = id;
+    clearTimeout(connectTimer);
+    if (pad) {
+      try { pad.stop(); } catch (e) { /* ignore */ }
+      pad = null;
+    }
+    stopHeartbeat();
+    connected = false;
+    setStatus(isRetry ? "Reconnecting…" : "Connecting…", null);
     hideReconnect();
     document.getElementById("reload").hidden = true;
 
     try {
       pad = window.LetterloomPair.connectPad(id, {
         onOpen() {
-          connected = true;
-          setStatus("Connected", "on");
-          hideReconnect();
-          pad.send({ t: "hello" });
+          clearTimeout(connectTimer);
+          reconnectAttempts = 0;
+          lastMessage = Date.now();
+          setConnected(true);
+          try { pad.send({ t: "hello" }); } catch (e) { /* ignore */ }
+          startHeartbeat();
           setTimeout(() => { if (!state.strokes.length) stageHint.classList.remove("hide"); }, 30);
         },
         onData(data) {
+          lastMessage = Date.now();
+          if (!connected) setConnected(true);
           if (data && data.t === "state") applyState(data);
         },
         onClose() {
-          connected = false;
-          setStatus("Disconnected", "err");
-          showReconnect("The desktop tab closed the connection. Open the pairing panel again and rescan, or try again.");
-          document.getElementById("reload").hidden = false;
+          if (connected) {
+            connected = false;
+            stopHeartbeat();
+            scheduleReconnect();
+          }
         },
         onError(err) {
-          connected = false;
+          if (connected) return;
           const type = err && err.type;
           if (type === "peer-unavailable") {
-            setStatus("Wrong code", "err");
-            showReconnect("The desktop tab could not be found. Check the code, or generate a new one.");
+            failPermanently("The desktop tab could not be found. Check the code, or generate a new one.");
           } else {
-            setStatus("Connection error", "err");
-            showReconnect("Could not connect. Check that both devices are online and try again.");
+            scheduleReconnect();
           }
         },
       });
     } catch (e) {
-      setStatus("Connection error", "err");
-      showReconnect("Could not start the connection. Reload the page and rescan the code.");
+      scheduleReconnect();
     }
 
-    setTimeout(() => {
+    clearTimeout(connectTimer);
+    connectTimer = setTimeout(() => {
       if (!connected) {
-        setStatus("Waiting…", null);
-        showReconnect("Still trying to reach the desktop tab. Check the code and the Wi-Fi, then try again.");
+        if (pad) { try { pad.stop(); } catch (e) { /* ignore */ } pad = null; }
+        scheduleReconnect();
       }
-    }, 9000);
+    }, isRetry ? 8000 : 14000);
   }
 
   document.getElementById("reconnectBtn").addEventListener("click", () => location.reload());
   document.getElementById("reload").addEventListener("click", (evt) => { evt.preventDefault(); location.reload(); });
   window.addEventListener("resize", sizeCanvas);
-  window.addEventListener("hashchange", () => { if (pad) pad.stop(); connect(); });
+  window.addEventListener("hashchange", () => {
+    clearTimeout(connectTimer);
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+    stopHeartbeat();
+    if (pad) { try { pad.stop(); } catch (e) { /* ignore */ } pad = null; }
+    reconnectAttempts = 0;
+    connect();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !connected) {
+      if (!reconnectTimer) scheduleReconnect();
+    }
+  });
 
   sizeCanvas();
   updateHeader();

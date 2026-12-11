@@ -19,10 +19,10 @@
     xHeight: 300,
     descender: 560,
     accent: 70,
-    left: 60,
-    right: 500,
-    top: 50,
-    bottom: 590,
+    left: 30,
+    right: 530,
+    top: 28,
+    bottom: 600,
   };
   const CAP_PX = CANVAS.baseline - CANVAS.capTop;
   const GUIDES = [
@@ -163,6 +163,8 @@
   let pairLink = "";
   let pairConnected = false;
   let remoteStroke = null;
+  let lastPhoneSeen = 0;
+  let phoneWatch = null;
   let broadcastTimer = null;
 
   /* ------------------------------------------------------------------ *
@@ -1673,27 +1675,52 @@
         } catch (e) { /* ignore */ }
       },
       onOpen() {
-        pairConnected = true;
-        $("phoneStatus").classList.add("on");
-        $("phoneState").textContent = t("phone_connected");
-        $("qrWrap").hidden = true;
+        markPhoneAlive();
         Sound.tick();
         broadcastState(true);
+        startPhoneWatch();
       },
       onClose() {
-        pairConnected = false;
-        $("phoneStatus").classList.remove("on");
-        $("phoneState").textContent = t("phone_lost");
-        $("qrWrap").hidden = false;
-        remoteStroke = null;
-        drawScene();
+        markPhoneLost();
       },
       onError() {
-        $("phoneState").textContent = t("phone_err");
-        $("phoneStatus").classList.remove("on");
+        if (!pairConnected) {
+          $("phoneState").textContent = t("phone_err");
+          $("phoneStatus").classList.remove("on");
+        }
       },
       onData: handleRemote,
     });
+  }
+
+  function markPhoneAlive() {
+    pairConnected = true;
+    lastPhoneSeen = Date.now();
+    $("phoneStatus").classList.add("on");
+    $("phoneState").textContent = t("phone_connected");
+    $("qrWrap").hidden = true;
+  }
+
+  function markPhoneLost() {
+    pairConnected = false;
+    stopPhoneWatch();
+    $("phoneStatus").classList.remove("on");
+    $("phoneState").textContent = t("phone_lost");
+    $("qrWrap").hidden = false;
+    remoteStroke = null;
+    drawScene();
+  }
+
+  function startPhoneWatch() {
+    stopPhoneWatch();
+    phoneWatch = setInterval(() => {
+      if (!pairConnected) return;
+      if (!pair || !pair.isOpen() || Date.now() - lastPhoneSeen > 12000) markPhoneLost();
+    }, 3000);
+  }
+
+  function stopPhoneWatch() {
+    if (phoneWatch) { clearInterval(phoneWatch); phoneWatch = null; }
   }
 
   function stopPairing(silent) {
@@ -1701,6 +1728,7 @@
       try { pair.stop(); } catch (e) { /* ignore */ }
       pair = null;
     }
+    stopPhoneWatch();
     pairConnected = false;
     remoteStroke = null;
     $("phoneStatus").classList.remove("on");
@@ -1712,6 +1740,11 @@
 
   function handleRemote(evt) {
     if (!evt || typeof evt.t !== "string") return;
+    markPhoneAlive();
+    if (evt.t === "ping") {
+      try { if (pair) pair.send({ t: "pong" }); } catch (e) { /* ignore */ }
+      return;
+    }
     switch (evt.t) {
       case "s": {
         if (!isFinite(evt.x) || !isFinite(evt.y)) return;

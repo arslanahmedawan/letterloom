@@ -4,6 +4,18 @@ All notable changes to Letterloom are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-11
+
+### Fixed
+
+- The phone pad no longer shows a permanent “connection was lost” screen after a temporary WebRTC drop. It now shows “Reconnecting…”, retries automatically, and recovers without rescanning.
+- The desktop and phone now exchange heartbeats, so a stale “Phone connected” state is replaced with “Phone disconnected” when the phone really goes away.
+- Closing or backgrounding the phone no longer leaves the desktop claiming it is still connected.
+
+### Changed
+
+- The drawing sheet’s internal margins were reduced on all four sides, so the drawable area fills the frame instead of sitting in a large border.
+
 ## [1.1.0] — 2026-12-11
 
 ### Changed
