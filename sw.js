@@ -1,6 +1,6 @@
 /* Letterloom service worker — GPL-3.0-or-later
    Cache the app shell so the workshop keeps working offline. */
-const VERSION = "letterloom-v1.2.0";
+const VERSION = "letterloom-v1.2.1";
 const CORE = [
   "./",
   "index.html",

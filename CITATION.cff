@@ -6,7 +6,7 @@ type: software
 license: GPL-3.0-or-later
 repository-code: "https://github.com/arslanahmedawan/letterloom"
 url: "https://arslanahmedawan.github.io/letterloom/"
-version: 1.2.0
+version: 1.2.1
 date-released: "2026-12-11"
 keywords:
   - font maker

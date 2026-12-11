@@ -4,6 +4,14 @@ All notable changes to Letterloom are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-11
+
+### Fixed
+
+- The phone pad’s reconnect layer was always visible because an author `display: grid` rule overrode the `hidden` attribute. It now correctly disappears when connected. This was the “Connecting to the desktop… / Try again” screen.
+- Added a global `[hidden]` guard so no overlay or hidden panel can leak through in either the desktop app or the phone pad.
+- The phone hint now disappears as soon as the pad is connected.
+
 ## [1.2.0] — 2026-12-11
 
 ### Changed

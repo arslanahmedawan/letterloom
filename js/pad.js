@@ -243,6 +243,7 @@
     if (on) {
       setStatus("Connected", "on");
       hideReconnect();
+      stageHint.classList.add("hide");
       document.getElementById("reload").hidden = true;
     }
   }
