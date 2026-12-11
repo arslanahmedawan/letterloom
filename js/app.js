@@ -93,9 +93,8 @@
   const signed = (n) => (n > 0 ? "+" + n : String(n));
 
   function t(key, vars) {
-    const dict = (window.I18N && window.I18N[state.settings.lang]) || window.I18N.en;
+    const dict = (window.I18N && window.I18N.en) || {};
     let s = dict[key];
-    if (s === undefined) s = window.I18N.en[key];
     if (s === undefined) s = key;
     if (vars) for (const k of Object.keys(vars)) s = s.split("{" + k + "}").join(vars[k]);
     return s;
@@ -124,7 +123,6 @@
    * ------------------------------------------------------------------ */
 
   function defaultState() {
-    const lang = (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
     return {
       format: "letterloom-project/1",
       version: 1,
@@ -135,10 +133,9 @@
         snap: true,
         ghost: true,
         sound: false,
-        lang,
       },
       font: {
-        name: lang === "fr" ? "Ma police" : "My Handwriting",
+        name: "My Handwriting",
         tracking: 0,
         wordSpace: 0,
         on: { xl: false, l: false, r: true, b: true, k: false },
@@ -277,7 +274,6 @@
     out.settings.snap = srcSettings.snap !== false;
     out.settings.ghost = srcSettings.ghost !== false;
     out.settings.sound = !!srcSettings.sound;
-    out.settings.lang = srcSettings.lang === "fr" ? "fr" : srcSettings.lang === "en" ? "en" : out.settings.lang;
 
     out.font.name = typeof srcFont.name === "string" ? srcFont.name.slice(0, 40) : out.font.name;
     out.font.tracking = clamp(Math.round(num(srcFont.tracking, 0)), -40, 80);
@@ -335,7 +331,6 @@
         snap: state.settings.snap,
         ghost: state.settings.ghost,
         sound: state.settings.sound,
-        lang: state.settings.lang,
       },
       font: {
         name: state.font.name || "Untitled Type",
@@ -422,11 +417,11 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * UI: language
+   * UI: strings
    * ------------------------------------------------------------------ */
 
   function applyLanguage() {
-    document.documentElement.lang = state.settings.lang;
+    document.documentElement.lang = "en";
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       el.textContent = t(key);
@@ -441,12 +436,6 @@
       el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
     });
 
-    $("langFr").setAttribute("aria-pressed", String(state.settings.lang === "fr"));
-    $("langEn").setAttribute("aria-pressed", String(state.settings.lang === "en"));
-    document.querySelectorAll("[data-lang]").forEach((b) => {
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.settings.lang));
-    });
-
     renderWeightList();
     renderGlyphList();
     renderVariantTabs();
@@ -457,14 +446,6 @@
     if (pairConnected) $("phoneState").textContent = t("phone_connected");
     else if ($("phoneBox").hidden === false) $("phoneState").textContent = t("phone_wait");
     else $("phoneState").textContent = t("phone_off");
-  }
-
-  function setLanguage(lang) {
-    if (lang !== "fr" && lang !== "en") return;
-    state.settings.lang = lang;
-    applyLanguage();
-    queueSave();
-    Sound.tick();
   }
 
   /* ------------------------------------------------------------------ *
@@ -550,6 +531,7 @@
     $("progN").textContent = n + " / " + ALL_CHARS.length;
     $("barFill").style.width = (100 * n) / ALL_CHARS.length + "%";
     $("barWrap").setAttribute("aria-label", n + " / " + ALL_CHARS.length + " " + t("progl"));
+    $("progPct").textContent = Math.round((100 * n) / ALL_CHARS.length) + "%";
     $("setCount").textContent = n + " / " + ALL_CHARS.length;
     $("filterAll").setAttribute("aria-pressed", String(listFilter === "all"));
     $("filterTodo").setAttribute("aria-pressed", String(listFilter === "todo"));
@@ -721,7 +703,7 @@
     ctx.fillRect(0, 0, CANVAS.width, CANVAS.height);
 
     // very light drawing grid
-    ctx.strokeStyle = "rgba(27,26,21,.045)";
+    ctx.strokeStyle = "rgba(15,23,42,.05)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 80; x < CANVAS.right; x += 20) {
@@ -735,7 +717,7 @@
     ctx.stroke();
 
     // ruler ticks
-    ctx.strokeStyle = "rgba(27,26,21,.45)";
+    ctx.strokeStyle = "rgba(15,23,42,.38)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = CANVAS.left; x <= CANVAS.right; x += 10) {
@@ -751,14 +733,14 @@
     ctx.stroke();
 
     // border of the drawing field
-    ctx.strokeStyle = "rgba(27,26,21,.55)";
+    ctx.strokeStyle = "rgba(15,23,42,.45)";
     ctx.lineWidth = 1;
     ctx.strokeRect(CANVAS.left + 0.5, CANVAS.top + 0.5, CANVAS.right - CANVAS.left, CANVAS.bottom - CANVAS.top);
 
     // centre line
     ctx.save();
     ctx.setLineDash([2, 6]);
-    ctx.strokeStyle = "rgba(27,26,21,.18)";
+    ctx.strokeStyle = "rgba(15,23,42,.16)";
     ctx.beginPath();
     ctx.moveTo(280.5, CANVAS.top);
     ctx.lineTo(280.5, CANVAS.bottom);
@@ -1478,10 +1460,8 @@
 
   function resetProject() {
     if (!window.confirm(t("reset_confirm"))) return;
-    const lang = state.settings.lang;
     const sound = state.settings.sound;
     state = defaultState();
-    state.settings.lang = lang;
     state.settings.sound = sound;
     history = [];
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
@@ -1619,13 +1599,14 @@
   }
 
   function openHelp(index) {
-    helpIndex = clamp(index || 0, 0, (window.I18N[state.settings.lang].help_topics || []).length - 1);
+    const topics = window.I18N.en.help_topics || [];
+    helpIndex = clamp(index || 0, 0, topics.length - 1);
     renderHelp(helpIndex);
     openDialog("dlgHelp");
   }
 
   function renderHelp(index) {
-    const topics = (window.I18N[state.settings.lang] || window.I18N.en).help_topics;
+    const topics = window.I18N.en.help_topics || [];
     helpIndex = clamp(index, 0, topics.length - 1);
     const topic = topics[helpIndex];
     const nav = $("helpTopics");
@@ -1843,8 +1824,6 @@
     $("nextChar").addEventListener("click", () => stepChar(1));
     $("undoBtn").addEventListener("click", undo);
     $("clearBtn").addEventListener("click", () => clearGlyph(true));
-    $("langFr").addEventListener("click", () => setLanguage("fr"));
-    $("langEn").addEventListener("click", () => setLanguage("en"));
 
     $("helpBtn").addEventListener("click", () => openHelp(0));
     $("guideBtn").addEventListener("click", () => openHelp(0));
@@ -1877,13 +1856,7 @@
       b.addEventListener("click", () => goStep(+b.getAttribute("data-step")));
     });
 
-    // welcome language + actions
-    document.querySelectorAll("[data-lang]").forEach((b) => {
-      b.addEventListener("click", () => {
-        setLanguage(b.getAttribute("data-lang"));
-        renderWelcomeLanguage();
-      });
-    });
+    // welcome actions
     $("welcomeStart").addEventListener("click", () => {
       closeDialog();
       markWelcomeSeen();
@@ -1931,12 +1904,6 @@
     });
   }
 
-  function renderWelcomeLanguage() {
-    document.querySelectorAll("[data-lang]").forEach((b) => {
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.settings.lang));
-    });
-  }
-
   function openWelcome(force) {
     let seen = false;
     try { seen = localStorage.getItem(WELCOME_KEY) === "1"; } catch (e) { /* ignore */ }
@@ -1944,7 +1911,6 @@
     if (params.get("welcome") === "0" && !force) return;
     if (seen && !force) return;
     if (!force && drawnCount() > 0) { markWelcomeSeen(); return; }
-    renderWelcomeLanguage();
     openDialog("dlgWelcome");
   }
 
@@ -1992,6 +1958,7 @@
     // Restore last selection if present.
     updateCharDisplay();
     drawScene();
+    goStep(2);
 
     // Register the service worker for offline use (not on file://).
     if ("serviceWorker" in navigator && location.protocol !== "file:") {

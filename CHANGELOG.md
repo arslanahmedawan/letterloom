@@ -4,6 +4,17 @@ All notable changes to Letterloom are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-11
+
+### Changed
+
+- The interface is now **English-only**. The French dictionary, language switcher and French guide content were removed.
+- New light, airy visual system: cool paper background, white rounded cards, blue accent, sans-serif headings and DM Sans throughout.
+- The drawing sheet is capped at a smaller, more comfortable size (340 × 390 px on desktop).
+- The progress counter moved to its own full-width strip so “1 / 157 characters drawn” is always visible, with a percentage.
+- New matching favicon, app icons, social card and screenshots.
+- Removed the unused Fraunces font and updated third-party notices.
+
 ## [1.0.0] — 2026-12-11
 
 ### Added
@@ -18,7 +29,7 @@ All notable changes to Letterloom are documented here. The format follows [Keep 
 - Project save/open as JSON, autosave to local storage and validation on import.
 - Import of existing FondFont project JSON files (settings, glyphs and variants).
 - Phone-as-tablet mode over PeerJS with QR pairing.
-- English and French interface and a complete in-app guide.
+- English interface with a complete in-app guide.
 - Offline support through a service worker and an installable web app manifest.
 - Node test suite, mock font builder and demo alphabet generator.
 - GitHub Pages deployment workflow, issue templates and contributor documentation.

@@ -77,7 +77,7 @@ Everything is local. There is no sign-up, no cloud project and no tracking. You 
 ### Built like a real product
 
 - **Progressive web app**: installable, offline-capable, service-worker cached.
-- **English and French** interface with a complete in-app guide.
+- **English interface** with a complete in-app guide and keyboard-friendly dialogs.
 - **Responsive**: three columns on desktop, a step-by-step flow on mobile.
 - **Accessible**: keyboard navigation, focus trapping in dialogs, reduced-motion support, labelled controls.
 - **Private by default**: no analytics, no server, no fonts uploaded.
@@ -188,7 +188,7 @@ const { files, zip } = await FontForge.build(project, {
 ├── js/
 │   ├── app.js              # state, canvas, UI, export flow
 │   ├── fontbuild.js        # OTF/TTF engine (CFF + TrueType + ZIP)
-│   ├── i18n.js             # English / French strings and guide
+│   ├── i18n.js             # English strings and the in-app guide
 │   ├── pair.js             # PeerJS phone bridge
 │   ├── pad.js              # phone drawing logic
 │   ├── config.js           # local configuration
@@ -279,7 +279,7 @@ Ways to help without writing code:
 
 - try the app on your phone, tablet or an unusual browser;
 - export a font and tell us what your design app did with it;
-- improve the French translation or add a new language;
+- improve the interface copy or the in-app guide;
 - share a screenshot of a typeface you made.
 
 ## Credits and inspiration
@@ -287,7 +287,7 @@ Ways to help without writing code:
 Letterloom is an independent, clean-room implementation inspired by the excellent [**FondFont**](https://fondfont.studioroutinestudio.com/) by [Studio Routine](https://studioroutinestudio.com/) (Margaux Minodier). FondFont is free software under GPL-3.0+; its name and visual identity are reserved. Letterloom is not affiliated with or endorsed by Studio Routine, and it does not copy FondFont’s code, text or branding.
 
 - **Hershey fonts** — the demo alphabet is derived from the public-domain Hershey “Sans 1-stroke” data, via the MIT-licensed [hersheytext](https://github.com/techninja/hersheytext) project. See [`NOTICE.md`](NOTICE.md).
-- **Fraunces** and **DM Sans** — bundled under the SIL Open Font License.
+- **DM Sans** — bundled under the SIL Open Font License.
 - **PeerJS** — MIT, for the peer-to-peer phone bridge.
 - **qrcode-generator** — MIT, for the pairing QR code.
 - The OpenType specification, the CFF and TrueType table formats, and the many public write-ups that make this kind of project possible.

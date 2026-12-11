@@ -26,7 +26,7 @@ The phone bridge needs two tabs (or two devices). Generate a pairing link from t
 
 Good first contributions:
 
-- fix a typo or improve the English/French copy;
+- fix a typo or improve the English copy;
 - add or improve a help topic;
 - improve keyboard and screen-reader behaviour;
 - make a drawing interaction smoother on a specific device;
@@ -35,7 +35,7 @@ Good first contributions:
 
 Larger areas where help is welcome:
 
-- **New languages.** All strings and the guide live in `js/i18n.js`. Add a dictionary, a help array, a language button and the `lang` attribute handling. Keep the English fallback complete.
+- **Copy and guide.** The interface strings and the full guide live in `js/i18n.js`. Clearer explanations, better examples and tighter copy are always welcome.
 - **Variable fonts.** The engine currently emits one static font per weight. A `fvar`/`gvar` implementation would be a substantial but exciting contribution.
 - **Better contour fitting.** The rasterise → marching-squares → simplify pipeline is deliberately simple. A vector stroke-expansion path or a least-squares curve fitter would improve file size and quality.
 - **More OpenType features.** Kerning, `calt`, small caps, old-style figures. Start with the existing `GSUB` writer in `js/fontbuild.js`.
@@ -49,7 +49,7 @@ Larger areas where help is welcome:
 - Use the existing CSS custom properties in `css/style.css`; do not introduce a second colour system.
 - Do not add runtime dependencies unless there is a strong reason. The phone bridge is the only optional third-party feature.
 - Preserve the existing formatting: two-space indent, double quotes in JavaScript, semicolons.
-- Every new UI string must have an English and a French version.
+- Every new UI string must be added to `js/i18n.js`.
 - Do not commit generated ZIPs, exported fonts, screenshots of private work, or credentials.
 
 ## Testing
@@ -77,15 +77,6 @@ Please also try the app in at least one Chromium browser and one Firefox/Safari 
 7. Be ready for review comments. Small, focused PRs are merged much faster.
 
 By submitting a contribution you agree to license it under the project’s GPL-3.0-or-later license and to the Developer Certificate of Origin (DCO): you certify that you wrote the contribution or have the right to submit it.
-
-## Adding a language
-
-1. Copy the `en` object in `js/i18n.js` to a new dictionary (for example `de`).
-2. Translate every user-facing string, including the `help_topics` array.
-3. Add the language to the two language switchers in `index.html`.
-4. Add it to `applyLanguage()` in `js/app.js` (the button state and the dictionary lookup).
-5. Test the welcome dialog, help dialog, preview dialog and the phone pad.
-6. Add the language to the README and the manifest if appropriate.
 
 ## Licence of contributions
 

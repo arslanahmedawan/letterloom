@@ -4,13 +4,6 @@ Letterloom’s own code is licensed under **GPL-3.0-or-later**. The following as
 
 ## Fonts
 
-### Fraunces
-
-- Files: `assets/fonts/fraunces-latin.woff2`, `assets/fonts/fraunces-latin-ext.woff2`
-- Copyright: Undercase Type / Google Fonts contributors
-- License: SIL Open Font License 1.1 — see `assets/fonts/OFL-Fraunces.txt`
-- Source: <https://fonts.google.com/specimen/Fraunces>
-
 ### DM Sans
 
 - Files: `assets/fonts/dm-sans-latin.woff2`, `assets/fonts/dm-sans-latin-ext.woff2`

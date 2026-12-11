@@ -22,6 +22,6 @@
 ## Checklist
 
 - [ ] The change is focused and does not include unrelated reformatting.
-- [ ] New UI strings exist in English and French.
+- [ ] New UI strings are added to `js/i18n.js`.
 - [ ] New third-party assets are compatible with GPL-3.0+ and listed in `NOTICE.md`.
 - [ ] I agree to license this contribution under GPL-3.0-or-later.

@@ -3,65 +3,96 @@
 <head>
 <meta charset="utf-8">
 <style>
-  @font-face { font-family: "Fraunces"; src: url("fonts/fraunces-latin.woff2") format("woff2"); font-weight: 400 700; }
   @font-face { font-family: "DM Sans"; src: url("fonts/dm-sans-latin.woff2") format("woff2"); font-weight: 400 600; }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
-    background: #efe9dc;
-    color: #1b1a15;
-    font-family: "DM Sans", sans-serif;
+    background: #f1f5fb;
+    color: #0f172a;
+    font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
     position: relative;
-    padding: 56px 64px;
+    padding: 54px 62px;
     display: flex;
     flex-direction: column;
   }
+  .blob1, .blob2 { position: absolute; border-radius: 50%; filter: blur(2px); }
+  .blob1 { width: 620px; height: 620px; right: -180px; top: -260px; background: radial-gradient(circle, #dbeafe 0%, transparent 68%); }
+  .blob2 { width: 520px; height: 520px; left: -200px; bottom: -300px; background: radial-gradient(circle, #ccfbf1 0%, transparent 68%); }
   .grid {
     position: absolute; inset: 0;
     background-image:
-      linear-gradient(rgba(27,26,21,.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(27,26,21,.07) 1px, transparent 1px);
-    background-size: 40px 40px;
-    mask-image: linear-gradient(to bottom right, #000 0 55%, transparent 90%);
+      linear-gradient(rgba(37,99,235,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,99,235,.07) 1px, transparent 1px);
+    background-size: 38px 38px;
+    mask-image: radial-gradient(circle at 30% 30%, #000 0 38%, transparent 78%);
   }
-  .frame { position: absolute; inset: 26px; border: 1px solid #b9ae96; }
-  .top { position: relative; display: flex; align-items: center; gap: 16px; z-index: 1; }
-  .mark { width: 54px; height: 54px; }
-  .brand { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 42px; letter-spacing: -.04em; line-height: 1; }
-  .tag { margin-left: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #746e60; }
-  .hero { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 50px; flex: 1; padding-top: 24px; }
-  .display { font-family: "Fraunces", Georgia, serif; font-size: 240px; font-weight: 500; line-height: .72; letter-spacing: -.075em; margin-left: -8px; }
-  .display i { font-style: italic; color: #d2472c; }
-  .copy { padding-bottom: 22px; max-width: 470px; }
-  .copy h1 { font-family: "Fraunces", Georgia, serif; font-size: 52px; line-height: 1.02; letter-spacing: -.04em; font-weight: 500; margin-bottom: 16px; }
-  .copy p { font-size: 17px; line-height: 1.5; color: #4d493e; max-width: 42ch; }
-  .bottom { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; border-top: 1px solid #b9ae96; padding-top: 14px; margin-top: 8px; }
+  .top { position: relative; display: flex; align-items: center; gap: 14px; z-index: 1; }
+  .mark { width: 50px; height: 50px; }
+  .brand { font-size: 40px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
+  .tag {
+    margin-left: auto; font-family: ui-monospace, Consolas, monospace; font-size: 11px;
+    letter-spacing: .18em; text-transform: uppercase; color: #5f6b7f;
+    background: #fff; border: 1px solid #e3e9f3; border-radius: 99px; padding: 7px 12px;
+  }
+  .hero { position: relative; z-index: 1; display: flex; align-items: center; gap: 54px; flex: 1; padding-top: 12px; }
+  .panel {
+    width: 430px; height: 330px; flex: none;
+    background: #fff; border: 1px solid #dbe4f2; border-radius: 22px;
+    box-shadow: 0 24px 60px -28px rgba(15,23,42,.35);
+    display: grid; place-items: center;
+    position: relative; overflow: hidden;
+  }
+  .panel::before {
+    content: ""; position: absolute; inset: 26px;
+    border: 1px solid #edf1f8; border-radius: 12px;
+    background-image: linear-gradient(rgba(37,99,235,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .guides { position: absolute; left: 46px; right: 46px; top: 70px; bottom: 52px; }
+  .guides i { position: absolute; left: 0; right: 0; height: 1px; }
+  .g1 { top: -30px; border-top: 1px dashed #93c5fd; }
+  .g2 { top: 46px; border-top: 1px dashed #5eead4; }
+  .g3 { bottom: 52px; border-top: 1px solid #2563eb; opacity: .55; }
+  .g4 { bottom: -14px; border-top: 1px dashed #c4b5fd; }
+  .aa {
+    position: relative; z-index: 1;
+    font-size: 190px; font-weight: 600; letter-spacing: -.09em;
+    color: #0f172a; line-height: .8; transform: translateY(6px);
+  }
+  .aa em { font-style: normal; color: #2563eb; }
+  .copy { max-width: 530px; }
+  .copy h1 { font-size: 58px; line-height: 1.02; letter-spacing: -.05em; font-weight: 600; margin-bottom: 16px; }
+  .copy p { font-size: 17px; line-height: 1.55; color: #475569; max-width: 46ch; }
+  .bottom { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .chips { display: flex; gap: 8px; }
-  .chip { border: 1px solid #1b1a15; padding: 6px 10px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; letter-spacing: .08em; }
-  .chip.red { border-color: #d2472c; color: #a83420; }
-  .url { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #746e60; letter-spacing: .04em; }
-  .rule { position: absolute; left: 64px; right: 64px; top: 128px; height: 1px; background: #b9ae96; }
+  .chip {
+    font-family: ui-monospace, Consolas, monospace; font-size: 10px; letter-spacing: .1em;
+    background: #fff; border: 1px solid #dbe4f2; border-radius: 7px; padding: 7px 9px; color: #334155;
+  }
+  .chip.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .url { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #8b97ab; letter-spacing: .03em; }
 </style>
 </head>
 <body>
-  <div class="grid"></div>
-  <div class="frame"></div>
+  <div class="blob1"></div><div class="blob2"></div><div class="grid"></div>
   <div class="top">
-    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f8f4ea"/><rect x="5" y="5" width="54" height="54" fill="none" stroke="#1b1a15" stroke-width="3"/><path d="M18 15v34M32 15v34M46 15v34M11 25h42M11 43h42" stroke="#1b1a15" stroke-width="2.6"/><path d="M11 34h42" stroke="#d2472c" stroke-width="4.5"/></svg>
+    <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="none" stroke="#2563eb" stroke-width="1.5"/><path d="M8 7v16M15 7v16M22 7v16M5 11h20M5 19h20" stroke="#2563eb" stroke-width="1.4"/><path d="M5 15h20" stroke="#0f8a5f" stroke-width="2.4"/></svg>
     <div class="brand">Letterloom</div>
-    <div class="tag">Open source · in the browser</div>
+    <div class="tag">Open source · in your browser</div>
   </div>
-  <div class="rule"></div>
   <div class="hero">
-    <div class="display">A<i>a</i></div>
+    <div class="panel">
+      <div class="guides"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div>
+      <div class="aa">A<em>a</em></div>
+    </div>
     <div class="copy">
       <h1>Draw your own font.</h1>
-      <p>Turn your handwriting into a real typeface. Draw the letters, tune the pen, preview the text, and export installable OTF &amp; TTF files — entirely on your device.</p>
+      <p>Turn your handwriting into a real typeface. Draw the letters, pick a weight, preview the text, and export installable OTF &amp; TTF files — entirely on your device.</p>
     </div>
   </div>
   <div class="bottom">
-    <div class="chips"><span class="chip">DRAW</span><span class="chip">PREVIEW</span><span class="chip red">EXPORT OTF / TTF</span></div>
-    <div class="url">letterloom · a font workshop</div>
+    <div class="chips"><span class="chip">DRAW</span><span class="chip">PREVIEW</span><span class="chip blue">EXPORT OTF / TTF</span></div>
+    <div class="url">letterloom · a font studio in your browser</div>
   </div>
 </body>
 </html>

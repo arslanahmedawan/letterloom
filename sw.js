@@ -1,6 +1,6 @@
 /* Letterloom service worker — GPL-3.0-or-later
    Cache the app shell so the workshop keeps working offline. */
-const VERSION = "letterloom-v1.0.1";
+const VERSION = "letterloom-v1.1.0";
 const CORE = [
   "./",
   "index.html",
@@ -21,9 +21,7 @@ const CORE = [
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",
-  "assets/fonts/fraunces-latin.woff2",
   "assets/fonts/dm-sans-latin.woff2",
-  "assets/fonts/fraunces-latin-ext.woff2",
   "assets/fonts/dm-sans-latin-ext.woff2",
   "manifest.webmanifest",
 ];

@@ -7,7 +7,7 @@
 <meta name="description" content="Letterloom is a free, open-source font workshop. Draw your letters by hand and export a real .otf or .ttf typeface. Everything runs in your browser — no account, no upload, no tracking.">
 <meta name="keywords" content="font maker, draw your own font, handwriting font, typeface generator, otf, ttf, font editor, browser font, open source">
 <meta name="author" content="Letterloom contributors">
-<meta name="theme-color" content="#efe9dc">
+<meta name="theme-color" content="#f3f6fb">
 <meta name="color-scheme" content="light">
 <meta name="application-name" content="Letterloom">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,7 +24,6 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Letterloom — a browser font workshop">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Letterloom — draw your own font">
 <meta name="twitter:description" content="Draw your letters by hand, export a real font. Free, open source, in your browser.">
@@ -35,7 +34,6 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script type="application/ld+json">
@@ -72,46 +70,41 @@
     <header class="topbar">
       <a class="brand" href="./" aria-label="Letterloom home">
         <svg class="brand-mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
-          <rect x="1" y="1" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="1" y="1" width="28" height="28" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
           <path d="M8 7v16M15 7v16M22 7v16M5 11h20M5 19h20" stroke="currentColor" stroke-width="1.4"/>
-          <path d="M5 15h20" stroke="var(--red)" stroke-width="2.4"/>
+          <path d="M5 15h20" stroke="var(--accent)" stroke-width="2.4"/>
         </svg>
         <span class="brand-copy">
           <span class="brand-name">Letterloom</span>
-          <span class="brand-sub" data-i18n="brand_sub">type workshop</span>
+          <span class="brand-sub" data-i18n="brand_sub">font studio</span>
         </span>
       </a>
-
-      <div class="progress" role="group">
-        <div class="progress-top">
-          <span class="mono" id="progN">0 / 0</span>
-          <span class="it" data-i18n="progl">characters drawn</span>
-        </div>
-        <div class="bar" id="barWrap" role="img" aria-label="0 / 0">
-          <i id="barFill"></i>
-        </div>
-      </div>
 
       <div class="top-actions">
         <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" title="Sound" aria-label="Sound off">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 9v6M19 6v12" style="display:none"/></svg>
         </button>
-        <div class="seg lang-seg" role="group" aria-label="Language">
-          <button type="button" class="btn tiny" id="langFr" aria-pressed="false">FR</button>
-          <button type="button" class="btn tiny" id="langEn" aria-pressed="true">EN</button>
-        </div>
         <button class="btn" id="helpBtn" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="M9 9.5h3.5a2 2 0 0 1 0 4H12V15M12 18v.01"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5H13a2 2 0 0 1 0 4h-1v1.5M12 18v.01"/></svg>
           <span data-i18n="help">Guide</span>
         </button>
         <button class="btn primary" id="previewBtn" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M10 10h4v4h-4z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
           <span data-i18n="preview">Preview</span>
         </button>
       </div>
     </header>
 
-    <div class="rule" aria-hidden="true"></div>
+    <div class="progress-strip">
+      <div class="progress-meta">
+        <span class="progress-n mono" id="progN">0 / 0</span>
+        <span class="it" data-i18n="progl">characters drawn</span>
+      </div>
+      <div class="bar" id="barWrap" role="img" aria-label="0 / 0">
+        <i id="barFill"></i>
+      </div>
+      <span class="progress-pct mono" id="progPct">0%</span>
+    </div>
 
     <main class="cols" id="cols" data-step="2">
 
@@ -279,9 +272,9 @@
     </footer>
 
     <nav class="steps" id="steps" aria-label="Steps" data-i18n-aria="steps_label">
-      <button type="button" class="btn small" data-step="1"><span class="mono">01</span> <span data-i18n="st1">Set</span></button>
-      <button type="button" class="btn small" data-step="2"><span class="mono">02</span> <span data-i18n="st2">Draw</span></button>
-      <button type="button" class="btn small" data-step="3"><span class="mono">03</span> <span data-i18n="st3">Font</span></button>
+      <button type="button" class="btn small" data-step="1" aria-pressed="false"><span class="mono">01</span> <span data-i18n="st1">Set</span></button>
+      <button type="button" class="btn small" data-step="2" aria-pressed="true"><span class="mono">02</span> <span data-i18n="st2">Draw</span></button>
+      <button type="button" class="btn small" data-step="3" aria-pressed="false"><span class="mono">03</span> <span data-i18n="st3">Font</span></button>
     </nav>
   </div>
 </div>
@@ -309,10 +302,6 @@
       </div>
     </div>
     <div class="welcome-actions">
-      <div class="seg" role="group" aria-label="Language">
-        <button type="button" class="btn tiny" data-lang="fr" aria-pressed="false">FR</button>
-        <button type="button" class="btn tiny" data-lang="en" aria-pressed="true">EN</button>
-      </div>
       <span class="spacer"></span>
       <button class="btn" id="welcomeDemo" type="button" data-i18n="try_demo">Try a demo</button>
       <button class="btn primary" id="welcomeStart" type="button" data-i18n="start">Start drawing</button>
