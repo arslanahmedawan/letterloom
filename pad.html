@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Letterloom — phone pad</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f8f4ea">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/pad.css">
+</head>
+<body>
+<div class="pad">
+  <header class="pad-top">
+    <span class="mark" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 30 30"><rect x="1" y="1" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v16M15 7v16M22 7v16M5 11h20M5 19h20" stroke="currentColor" stroke-width="1.4"/><path d="M5 15h20" stroke="var(--red)" stroke-width="2.4"/></svg>
+    </span>
+    <span class="wordmark">Letterloom <span>phone pad</span></span>
+    <span class="status" id="status"><i></i><span id="statusText">Connecting…</span></span>
+  </header>
+
+  <main class="pad-main">
+    <div class="pad-head">
+      <div class="char-big" id="charBig" aria-live="polite">A</div>
+      <div class="variants" id="variants" role="group" aria-label="Variants">
+        <button type="button" data-v="0" aria-pressed="true">1</button>
+        <button type="button" data-v="1" aria-pressed="false">2</button>
+        <button type="button" data-v="2" aria-pressed="false">3</button>
+      </div>
+      <span class="hint">Draw here</span>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="padCanvas" aria-label="Drawing sheet"></canvas>
+      <div class="stage-hint" id="stageHint">Connect on the desktop, then draw with your finger or stylus.</div>
+    </div>
+
+    <div class="pad-tools">
+      <button type="button" id="prev" aria-label="Previous character">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="clear">Clear</button>
+      <button type="button" id="next" aria-label="Next character">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <footer class="pad-foot">
+    <span id="footNote">Your drawing is sent to the letterloom tab on your computer.</span>
+    <a href="#" id="reload" hidden>Reload</a>
+  </footer>
+</div>
+
+<div class="reconnect" id="reconnect" hidden>
+  <p id="reconnectText">The connection was lost.</p>
+  <button type="button" id="reconnectBtn">Try again</button>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/vendor/peerjs.min.js"></script>
+<script src="js/pair.js"></script>
+<script src="js/pad.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Fraunces"; src: url("fonts/fraunces-latin.woff2") format("woff2"); font-weight: 400 700; }
+  @font-face { font-family: "DM Sans"; src: url("fonts/dm-sans-latin.woff2") format("woff2"); font-weight: 400 600; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #efe9dc;
+    color: #1b1a15;
+    font-family: "DM Sans", sans-serif;
+    position: relative;
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(27,26,21,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(27,26,21,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(to bottom right, #000 0 55%, transparent 90%);
+  }
+  .frame { position: absolute; inset: 26px; border: 1px solid #b9ae96; }
+  .top { position: relative; display: flex; align-items: center; gap: 16px; z-index: 1; }
+  .mark { width: 54px; height: 54px; }
+  .brand { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 42px; letter-spacing: -.04em; line-height: 1; }
+  .tag { margin-left: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #746e60; }
+  .hero { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 50px; flex: 1; padding-top: 24px; }
+  .display { font-family: "Fraunces", Georgia, serif; font-size: 240px; font-weight: 500; line-height: .72; letter-spacing: -.075em; margin-left: -8px; }
+  .display i { font-style: italic; color: #d2472c; }
+  .copy { padding-bottom: 22px; max-width: 470px; }
+  .copy h1 { font-family: "Fraunces", Georgia, serif; font-size: 52px; line-height: 1.02; letter-spacing: -.04em; font-weight: 500; margin-bottom: 16px; }
+  .copy p { font-size: 17px; line-height: 1.5; color: #4d493e; max-width: 42ch; }
+  .bottom { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; border-top: 1px solid #b9ae96; padding-top: 14px; margin-top: 8px; }
+  .chips { display: flex; gap: 8px; }
+  .chip { border: 1px solid #1b1a15; padding: 6px 10px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; letter-spacing: .08em; }
+  .chip.red { border-color: #d2472c; color: #a83420; }
+  .url { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #746e60; letter-spacing: .04em; }
+  .rule { position: absolute; left: 64px; right: 64px; top: 128px; height: 1px; background: #b9ae96; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="frame"></div>
+  <div class="top">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f8f4ea"/><rect x="5" y="5" width="54" height="54" fill="none" stroke="#1b1a15" stroke-width="3"/><path d="M18 15v34M32 15v34M46 15v34M11 25h42M11 43h42" stroke="#1b1a15" stroke-width="2.6"/><path d="M11 34h42" stroke="#d2472c" stroke-width="4.5"/></svg>
+    <div class="brand">Letterloom</div>
+    <div class="tag">Open source · in the browser</div>
+  </div>
+  <div class="rule"></div>
+  <div class="hero">
+    <div class="display">A<i>a</i></div>
+    <div class="copy">
+      <h1>Draw your own font.</h1>
+      <p>Turn your handwriting into a real typeface. Draw the letters, tune the pen, preview the text, and export installable OTF &amp; TTF files — entirely on your device.</p>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="chips"><span class="chip">DRAW</span><span class="chip">PREVIEW</span><span class="chip red">EXPORT OTF / TTF</span></div>
+    <div class="url">letterloom · a font workshop</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "letterloom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A free, open-source browser workshop for drawing your own font and exporting real OTF/TTF files.",
+  "keywords": [
+    "font",
+    "typeface",
+    "typography",
+    "font-maker",
+    "handwriting",
+    "otf",
+    "ttf",
+    "canvas",
+    "vanilla-js",
+    "open-source",
+    "pwa",
+    "offline"
+  ],
+  "homepage": "https://arslanahmedawan.github.io/letterloom/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arslanahmedawan/letterloom.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arslanahmedawan/letterloom/issues"
+  },
+  "license": "GPL-3.0-or-later",
+  "author": "Letterloom contributors",
+  "scripts": {
+    "start": "python -m http.server 8123",
+    "serve": "python -m http.server 8123",
+    "test": "node --test",
+    "check": "python tools/check-links.py && python tools/check-i18n.py",
+    "build:demo": "python tools/build-demo.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

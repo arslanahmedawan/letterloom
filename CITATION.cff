@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use Letterloom in teaching, research or a project, please cite it."
+title: "Letterloom: draw your own font in the browser"
+abstract: "A free, open-source browser workshop for turning hand-drawn letters into installable OTF and TTF fonts."
+type: software
+license: GPL-3.0-or-later
+repository-code: "https://github.com/arslanahmedawan/letterloom"
+url: "https://arslanahmedawan.github.io/letterloom/"
+version: 1.0.0
+date-released: "2026-12-11"
+keywords:
+  - font maker
+  - typeface
+  - typography
+  - handwriting
+  - OpenType
+  - TrueType
+  - browser
+  - open source
+authors:
+  - name: "Letterloom contributors"

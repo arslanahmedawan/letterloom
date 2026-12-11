@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letterloom — draw your own font in the browser</title>
+<meta name="description" content="Letterloom is a free, open-source font workshop. Draw your letters by hand and export a real .otf or .ttf typeface. Everything runs in your browser — no account, no upload, no tracking.">
+<meta name="keywords" content="font maker, draw your own font, handwriting font, typeface generator, otf, ttf, font editor, browser font, open source">
+<meta name="author" content="Letterloom contributors">
+<meta name="theme-color" content="#efe9dc">
+<meta name="color-scheme" content="light">
+<meta name="application-name" content="Letterloom">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Letterloom">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Letterloom">
+<meta property="og:title" content="Letterloom — draw your own font">
+<meta property="og:description" content="A free, open-source workshop for turning your handwriting into a real font. Draw, preview, export .otf / .ttf. Fully in your browser.">
+<meta property="og:url" content="https://arslanahmedawan.github.io/letterloom/">
+<meta property="og:image" content="https://arslanahmedawan.github.io/letterloom/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Letterloom — a browser font workshop">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Letterloom — draw your own font">
+<meta name="twitter:description" content="Draw your letters by hand, export a real font. Free, open source, in your browser.">
+<meta name="twitter:image" content="https://arslanahmedawan.github.io/letterloom/assets/og-image.png">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://arslanahmedawan.github.io/letterloom/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Letterloom",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any (web browser)",
+  "description": "A free, open-source font workshop. Draw your letters by hand and export a real .otf or .ttf typeface, entirely in your browser.",
+  "url": "https://arslanahmedawan.github.io/letterloom/",
+  "codeRepository": "https://github.com/arslanahmedawan/letterloom",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "featureList": "Draw glyphs, three alternates, five weights, live preview, OTF and TTF export, local autosave, phone as drawing tablet"
+}
+</script>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/demo-glyphs.js"></script>
+<script src="js/fontbuild.js"></script>
+<script src="js/vendor/peerjs.min.js" defer></script>
+<script src="js/vendor/qrcode.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#stagePanel" data-i18n="skip">Skip to drawing</a>
+<h1 class="sr">Letterloom — draw your own font in the browser</h1>
+<noscript><p style="padding:16px">Letterloom needs JavaScript to draw letters and build fonts. The app runs entirely in your browser and does not upload anything.</p></noscript>
+
+<div class="app" id="app">
+  <div class="frame">
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Letterloom home">
+        <svg class="brand-mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 7v16M15 7v16M22 7v16M5 11h20M5 19h20" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M5 15h20" stroke="var(--red)" stroke-width="2.4"/>
+        </svg>
+        <span class="brand-copy">
+          <span class="brand-name">Letterloom</span>
+          <span class="brand-sub" data-i18n="brand_sub">type workshop</span>
+        </span>
+      </a>
+
+      <div class="progress" role="group">
+        <div class="progress-top">
+          <span class="mono" id="progN">0 / 0</span>
+          <span class="it" data-i18n="progl">characters drawn</span>
+        </div>
+        <div class="bar" id="barWrap" role="img" aria-label="0 / 0">
+          <i id="barFill"></i>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" title="Sound" aria-label="Sound off">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 9v6M19 6v12" style="display:none"/></svg>
+        </button>
+        <div class="seg lang-seg" role="group" aria-label="Language">
+          <button type="button" class="btn tiny" id="langFr" aria-pressed="false">FR</button>
+          <button type="button" class="btn tiny" id="langEn" aria-pressed="true">EN</button>
+        </div>
+        <button class="btn" id="helpBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="M9 9.5h3.5a2 2 0 0 1 0 4H12V15M12 18v.01"/></svg>
+          <span data-i18n="help">Guide</span>
+        </button>
+        <button class="btn primary" id="previewBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M10 10h4v4h-4z"/></svg>
+          <span data-i18n="preview">Preview</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="rule" aria-hidden="true"></div>
+
+    <main class="cols" id="cols" data-step="2">
+
+      <!-- 01 — the character set -->
+      <section class="col set-col" id="setPanel" aria-labelledby="setTitle">
+        <div class="col-head">
+          <span class="step-no">01</span>
+          <h2 id="setTitle" data-i18n="s1">The set</h2>
+          <span class="mono count" id="setCount">0 / 0</span>
+        </div>
+        <div class="filters">
+          <button type="button" class="btn small" id="filterAll" aria-pressed="true" data-i18n="all">All</button>
+          <button type="button" class="btn small" id="filterTodo" aria-pressed="false" data-i18n="todo">To do</button>
+        </div>
+        <div class="glyph-list" id="glyphList" role="region" aria-label="Characters" tabindex="0"></div>
+        <div class="col-foot">
+          <button class="btn small ghost" id="demoBtn" type="button" data-i18n="demo">Load demo alphabet</button>
+        </div>
+      </section>
+
+      <!-- 02 — the drawing -->
+      <section class="col draw-col" id="stagePanel" aria-labelledby="drawTitle">
+        <div class="col-head draw-head">
+          <span class="step-no">02</span>
+          <h2 id="drawTitle" data-i18n="s2">The drawing</h2>
+          <div class="char-now">
+            <span class="char-big" id="curChar" aria-live="polite">A</span>
+            <span class="char-meta"><span class="it" data-i18n="variant">variant</span> <span class="mono" id="curVar">1</span></span>
+          </div>
+        </div>
+
+        <div class="stage-row">
+          <button class="nav-btn" id="prevChar" type="button" data-i18n-aria="prev" data-i18n-title="prev">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span class="sr" data-i18n="prev">Previous character</span>
+          </button>
+
+          <div class="stage-wrap">
+            <div class="stage-top">
+              <div class="variant-tabs" id="variantTabs" role="group" aria-label="Variants"></div>
+              <span class="stage-note it" data-i18n="stage_note">draw inside the frame</span>
+            </div>
+            <div class="stage" id="stage">
+              <canvas id="draw" role="img" aria-label="Drawing area" data-i18n-aria="zone"></canvas>
+              <div class="stage-overlay" id="stageHint" data-i18n="hint">Draw with your mouse, finger or stylus</div>
+            </div>
+          </div>
+
+          <button class="nav-btn" id="nextChar" type="button" data-i18n-aria="next" data-i18n-title="next">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            <span class="sr" data-i18n="next">Next character</span>
+          </button>
+        </div>
+
+        <div class="draw-tools">
+          <button class="btn" id="undoBtn" type="button" data-i18n-title="undo">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            <span data-i18n="undo">Undo</span>
+          </button>
+          <button class="btn" id="clearBtn" type="button" data-i18n-title="clear">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h12l1-12M9 7V4h6v3"/></svg>
+            <span data-i18n="clear">Clear glyph</span>
+          </button>
+          <span class="kbd-hint it">
+            <kbd>←</kbd><kbd>→</kbd> <span data-i18n="kbd_move">change letter</span>
+            <span class="sep">·</span>
+            <kbd>Ctrl</kbd>+<kbd>Z</kbd> <span data-i18n="kbd_undo">undo</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- 03 — the font -->
+      <section class="col font-col" id="fontPanel" aria-labelledby="fontTitle">
+        <div class="col-head">
+          <span class="step-no">03</span>
+          <h2 id="fontTitle" data-i18n="s3">The font</h2>
+        </div>
+        <div class="settings-scroll">
+
+          <section class="setting-group">
+            <h3 class="group-title" data-i18n="t_pen">The pen</h3>
+            <label class="field">
+              <span class="field-label"><span data-i18n="smooth">Smoothing</span><output class="mono" id="smoothVal">3</output></span>
+              <input class="range" type="range" id="smoothRange" min="0" max="10" step="1" value="3">
+            </label>
+            <label class="field">
+              <span class="field-label"><span data-i18n="weight">Stroke weight</span><output class="mono" id="weightVal">15 %</output></span>
+              <input class="range" type="range" id="weightRange" min="6" max="24" step="1" value="15">
+            </label>
+            <label class="check-row"><span data-i18n="snap">Snap to guides</span><input type="checkbox" id="snapChk" checked></label>
+            <label class="check-row"><span data-i18n="ghost">Show previous variant</span><input type="checkbox" id="ghostChk" checked></label>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="group-title" data-i18n="t_font">The typeface</h3>
+            <label class="field">
+              <span class="field-label" data-i18n="fname">Family name</span>
+              <input class="text-input" id="fontName" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="My Handwriting">
+            </label>
+            <p class="note" id="nameNote"></p>
+            <label class="field">
+              <span class="field-label"><span data-i18n="trk">Letter spacing</span><output class="mono" id="trackVal">0</output></span>
+              <input class="range" type="range" id="trackRange" min="-40" max="80" step="1" value="0">
+            </label>
+            <label class="field">
+              <span class="field-label"><span data-i18n="wsp">Word space</span><output class="mono" id="spaceVal">0</output></span>
+              <input class="range" type="range" id="spaceRange" min="-100" max="100" step="1" value="0">
+            </label>
+            <button class="btn small ghost" id="resetSpacing" type="button" data-i18n="reset_spacing">Reset spacing</button>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="group-title" data-i18n="t_weights">Weights to export</h3>
+            <div class="weight-list" id="weightList"></div>
+            <p class="note" data-i18n="weights_note">Each weight is generated from the same drawing with a different pen width.</p>
+          </section>
+
+          <section class="setting-group">
+            <h3 class="group-title" data-i18n="t_export">Export</h3>
+            <button class="btn primary wide" id="exportBtn" type="button" data-i18n="export">Export fonts</button>
+            <p class="note" data-i18n="export_note">You get .otf and .ttf files for every selected weight, plus a README, in one ZIP.</p>
+            <div class="two-btns">
+              <button class="btn small" id="saveBtn" type="button" data-i18n="save">Save project</button>
+              <button class="btn small" id="importBtn" type="button" data-i18n="import">Open project</button>
+            </div>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+            <button class="btn small ghost danger" id="resetBtn" type="button" data-i18n="start_over">Start over</button>
+          </section>
+
+          <section class="setting-group" id="phoneGroup">
+            <h3 class="group-title" data-i18n="t_phone">Your phone as a tablet</h3>
+            <p class="note" data-i18n="phone_note">Draw on your phone while the letters appear here. Both devices need this page open.</p>
+            <div class="phone-status" id="phoneStatus"><i></i><span id="phoneState" data-i18n="phone_off">Not connected</span></div>
+            <button class="btn small" id="phoneBtn" type="button" data-i18n="phone_connect">Pair a phone</button>
+            <div class="phone-box" id="phoneBox" hidden>
+              <div class="qr-wrap" id="qrWrap" hidden><div id="qrCode"></div></div>
+              <div class="phone-info">
+                <p data-i18n="phone_scan">Scan this code with your phone camera.</p>
+                <p class="it" data-i18n="phone_or">Or open this link on your phone:</p>
+                <div class="copy-row">
+                  <input class="text-input mono" id="phoneLink" readonly aria-label="Pairing link">
+                  <button class="btn small" id="phoneCopy" type="button" data-i18n="copy">Copy</button>
+                </div>
+                <button class="btn small ghost" id="phoneStop" type="button" data-i18n="phone_stop">Stop pairing</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="save-state">
+            <span class="dot" id="saveDot"></span>
+            <span id="statusText" role="status" data-i18n="saved_local">Saved on this device</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footbar">
+      <span class="foot-brand">Letterloom <span class="it" data-i18n="foot_tag">— a font workshop in your browser</span></span>
+      <nav class="foot-links" aria-label="Project links">
+        <a href="https://github.com/arslanahmedawan/letterloom" id="repoLink" target="_blank" rel="noopener">GitHub</a>
+        <a href="LICENSE" data-i18n="license">GPL-3.0</a>
+        <button class="linkish" id="guideBtn" type="button" data-i18n="guide">Guide</button>
+      </nav>
+      <span class="foot-note it" data-i18n="offline_note">Works offline once loaded</span>
+    </footer>
+
+    <nav class="steps" id="steps" aria-label="Steps" data-i18n-aria="steps_label">
+      <button type="button" class="btn small" data-step="1"><span class="mono">01</span> <span data-i18n="st1">Set</span></button>
+      <button type="button" class="btn small" data-step="2"><span class="mono">02</span> <span data-i18n="st2">Draw</span></button>
+      <button type="button" class="btn small" data-step="3"><span class="mono">03</span> <span data-i18n="st3">Font</span></button>
+    </nav>
+  </div>
+</div>
+
+<!-- Welcome ---------------------------------------------------------- -->
+<div class="overlay" id="dlgWelcome" hidden>
+  <div class="window welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="window-head">
+      <span class="mono kicker">Letterloom</span>
+      <button class="close-btn" data-close aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="welcome-body">
+      <h2 id="welcomeTitle" data-i18n="welcome_t">Make a font from your own hand.</h2>
+      <p class="lede" data-i18n="welcome_lede">Draw a few letters, adjust the pen, and leave with a real typeface you can install on your computer.</p>
+      <ol class="welcome-steps">
+        <li><b class="mono">01</b><span><strong data-i18n="welcome_s1_t">Pick a letter</strong><span data-i18n="welcome_s1_b">Start with A. Or draw only the letters you need.</span></span></li>
+        <li><b class="mono">02</b><span><strong data-i18n="welcome_s2_t">Draw it</strong><span data-i18n="welcome_s2_b">Use a mouse, a finger or a stylus. Three variants per letter are supported.</span></span></li>
+        <li><b class="mono">03</b><span><strong data-i18n="welcome_s3_t">Export the font</strong><span data-i18n="welcome_s3_b">Download .otf and .ttf files, install them, and type in your own hand.</span></span></li>
+      </ol>
+      <div class="welcome-note">
+        <span class="mark-dot" aria-hidden="true"></span>
+        <p data-i18n="welcome_note">Free, open source and private. Your drawings never leave this device.</p>
+      </div>
+    </div>
+    <div class="welcome-actions">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" class="btn tiny" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" class="btn tiny" data-lang="en" aria-pressed="true">EN</button>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn" id="welcomeDemo" type="button" data-i18n="try_demo">Try a demo</button>
+      <button class="btn primary" id="welcomeStart" type="button" data-i18n="start">Start drawing</button>
+    </div>
+  </div>
+</div>
+
+<!-- Live preview ----------------------------------------------------- -->
+<div class="overlay" id="dlgPreview" hidden>
+  <div class="window preview-window" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="window-head">
+      <h2 id="previewTitle" data-i18n="preview_title">Live preview</h2>
+      <button class="close-btn" data-close data-i18n-aria="close" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="preview-tools">
+      <label class="field grow"><span class="field-label" data-i18n="preview_text">Your text</span><input class="text-input" id="previewText" type="text" value="Handgloves"></label>
+      <label class="field"><span class="field-label" data-i18n="weight">Weight</span><select class="text-input" id="previewWeight"></select></label>
+      <label class="field"><span class="field-label" data-i18n="variant">Variant</span><select class="text-input" id="previewVariant"></select></label>
+      <label class="field"><span class="field-label"><span data-i18n="size">Size</span> <output class="mono" id="sizeVal">64</output></span><input class="range" type="range" id="previewSize" min="16" max="140" value="64"></label>
+      <label class="field"><span class="field-label"><span data-i18n="trk">Letter spacing</span> <output class="mono" id="previewTrackVal">0</output></span><input class="range" type="range" id="previewTrack" min="-40" max="80" value="0"></label>
+    </div>
+    <div class="preview-body" id="previewBody"></div>
+    <div class="preview-foot">
+      <span class="it" id="previewStats"></span>
+      <span class="it" data-i18n="preview_hint">Try all three variants, then export.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Help -------------------------------------------------------------- -->
+<div class="overlay" id="dlgHelp" hidden>
+  <div class="window help-window" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="window-head">
+      <h2 id="helpTitle" data-i18n="help_title">Guide</h2>
+      <button class="close-btn" data-close data-i18n-aria="close" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="help-layout">
+      <nav class="help-topics" id="helpTopics" aria-label="Topics"></nav>
+      <div class="help-body" id="helpBody" tabindex="0"></div>
+    </div>
+    <div class="help-foot">
+      <span class="mono it" id="helpCount"></span>
+      <button class="btn small" id="replayWelcome" type="button" data-i18n="replay_welcome">Show welcome again</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export ------------------------------------------------------------ -->
+<div class="overlay" id="dlgExport" hidden>
+  <div class="window export-window" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="window-head">
+      <h2 id="exportTitle" data-i18n="export_title">Export the font</h2>
+      <button class="close-btn" data-close data-i18n-aria="close" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="export-body">
+      <p class="it" data-i18n="export_intro">Letterloom turns your strokes into filled outlines and writes standard OpenType files. No server is involved.</p>
+      <dl class="export-summary">
+        <div><dt data-i18n="family">Family</dt><dd id="exportFamily">—</dd></div>
+        <div><dt data-i18n="weights">Weights</dt><dd id="exportWeights">—</dd></div>
+        <div><dt data-i18n="coverage">Coverage</dt><dd id="exportCoverage">—</dd></div>
+      </dl>
+      <div class="export-progress" id="exportProgress" hidden>
+        <div class="bar"><i id="exportBar"></i></div>
+        <span class="mono" id="exportStep" role="status" aria-live="polite">0 %</span>
+      </div>
+      <p class="note" id="exportNote" hidden></p>
+      <p class="note" data-i18n="export_hint">Tip: on iPhone use the Files app to open the ZIP, then install the .otf with a font manager. On desktop, double-click the file.</p>
+    </div>
+    <div class="export-actions">
+      <button class="btn" id="exportProject" type="button" data-i18n="save_project">Save project (.json)</button>
+      <button class="btn primary" id="exportGo" type="button" data-i18n="export_go">Generate fonts</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/pair.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

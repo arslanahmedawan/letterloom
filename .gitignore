@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+*.zip
+*.otf
+*.ttf
+*.woff
+*.woff2
+!assets/fonts/*.woff2
+
+# Local exports and test artifacts
+tests/out/
+tools/out/
+tools/.cache/
+*.log
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local configuration overrides
+js/config.local.js

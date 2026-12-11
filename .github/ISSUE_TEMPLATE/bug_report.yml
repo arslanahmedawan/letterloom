@@ -1,0 +1,52 @@
+name: Bug report
+description: Something is broken or does not look right.
+title: "[Bug] "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug. Please include enough detail to reproduce it without guessing.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: A clear description of the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Draw the letter A
+        2. Switch to variant 2
+        3. Export the font
+        4. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131 on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Laptop, iPad, Android phone, drawing tablet…
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, console errors or project JSON
+      description: Drag a screenshot here. Console errors are very helpful. Remove any private drawing data you do not want to share.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I tried a hard reload (Ctrl/Cmd + Shift + R).
+          required: true

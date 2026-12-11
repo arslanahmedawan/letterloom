@@ -1,0 +1,22 @@
+{
+  "name": "Letterloom — draw your own font",
+  "short_name": "Letterloom",
+  "description": "A free, open-source font workshop. Draw your letters by hand and export a real OTF or TTF typeface, entirely in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#efe9dc",
+  "theme_color": "#efe9dc",
+  "categories": ["design", "productivity", "graphics"],
+  "lang": "en",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Draw a font", "short_name": "Draw", "url": "./", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
