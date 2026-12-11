@@ -72,7 +72,7 @@ Everything is local. There is no sign-up, no cloud project and no tracking. You 
 - One ZIP with every selected weight, a README and installation notes.
 - Alternate letters are exposed as the OpenType stylistic sets **`ss01`** and **`ss02`**.
 - Proper `cmap`, `name`, `OS/2`, `hhea`, `hmtx`, `GPOS`-free layout, checksums and sfnt directory.
-- Project **save / open** as JSON, plus automatic local autosave.
+- Project **save / open** as JSON, including import of FondFont project files, plus automatic local autosave.
 
 ### Built like a real product
 

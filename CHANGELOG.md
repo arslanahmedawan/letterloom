@@ -16,6 +16,7 @@ All notable changes to Letterloom are documented here. The format follows [Keep 
 - Automatic accent composition, including dot removal for `i` and `j`.
 - Native OTF (CFF) and TTF (TrueType) writers, a ZIP writer and sfnt checksums, all in plain JavaScript.
 - Project save/open as JSON, autosave to local storage and validation on import.
+- Import of existing FondFont project JSON files (settings, glyphs and variants).
 - Phone-as-tablet mode over PeerJS with QR pairing.
 - English and French interface and a complete in-app guide.
 - Offline support through a service worker and an installable web app manifest.
